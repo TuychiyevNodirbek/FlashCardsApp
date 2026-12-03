@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "114465050435",
+    "project_id": "flashcards-a08c7",
+    "storage_bucket": "flashcards-a08c7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:114465050435:android:13396a491764bc6aafa9f6",
+        "android_client_info": {
+          "package_name": "uz.nodirbek.flashcardsapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwwCp8N-jpUADxRtx557ItpCHM-3H_KCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

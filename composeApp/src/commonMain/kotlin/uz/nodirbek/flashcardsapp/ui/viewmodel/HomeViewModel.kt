@@ -1,5 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.viewmodel
 
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.datetime.Clock
@@ -154,6 +157,7 @@ class HomeViewModel(
     fun addXpForUnit(correct: Int, total: Int): Int {
         val bonus = if (total > 0 && correct.toFloat() / total >= 0.9f) 20 else 0
         val earned = 30 + bonus
+        Analytics.log(AnalyticsEvents.UNIT_COMPLETE, "correct" to correct, "total" to total, "xp" to earned)
         viewModelScope.launch {
             preferencesDataStore.addXp(earned.toLong())
             updateStreak()
@@ -183,6 +187,7 @@ class HomeViewModel(
 
     /** Called after a session completes — checks time-based and session achievements. */
     fun onSessionCompleted(reviewed: Int, accuracy: Float) {
+        Analytics.log(AnalyticsEvents.SESSION_COMPLETE, "reviewed" to reviewed, "accuracy" to accuracy)
         viewModelScope.launch {
             val unlocked = _uiState.value.unlockedAchievements
             val hour = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
@@ -216,6 +221,7 @@ class HomeViewModel(
 
     private suspend fun unlock(id: String) {
         preferencesDataStore.unlockAchievement(id)
+        Analytics.log(AnalyticsEvents.ACHIEVEMENT_UNLOCKED, "achievement_id" to id)
         Achievements.findById(id)?.let { _achievementEvent.emit(it) }
     }
 
@@ -229,6 +235,7 @@ class HomeViewModel(
         preferencesDataStore.setStreak(newStreak)
         preferencesDataStore.setLastActiveDate(today)
         preferencesDataStore.updateStreakRecord(newStreak)
+        Analytics.log(AnalyticsEvents.STREAK_DAY, "streak" to newStreak)
     }
 
     fun addDeck(name: String, parentId: String? = null, colorHex: String = "#4255FF") {
@@ -240,6 +247,7 @@ class HomeViewModel(
                 colorHex = colorHex
             )
             deckRepository.insertDeck(deck)
+            Analytics.log(AnalyticsEvents.DECK_CREATED, "is_subdeck" to (parentId != null))
         }
     }
 

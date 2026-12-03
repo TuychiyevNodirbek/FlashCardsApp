@@ -1,5 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.navigation
 
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -127,6 +130,7 @@ actual fun PlatformDeckShareSheet(
                                 DeckShareHelper.safeFileName(deck.name),
                                 buildContent()
                             )
+                            Analytics.log(AnalyticsEvents.DECK_SHARED, "format" to "fdeck")
                             onSuccess("Колода отправлена")
                         } catch (e: Exception) {
                             exportError = e.message

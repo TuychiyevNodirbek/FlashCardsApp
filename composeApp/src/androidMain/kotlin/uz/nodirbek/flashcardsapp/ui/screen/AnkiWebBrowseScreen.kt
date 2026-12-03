@@ -1,5 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -132,6 +135,7 @@ fun AnkiWebBrowseScreen(
                 val file = browser.download(summary.sharedId)
                 DownloadNotificationHelper.showImporting(context, summary.title)
                 val result = ankiImporter.import(Uri.fromFile(file))
+                Analytics.log(AnalyticsEvents.DECK_IMPORTED, "source" to "ankiweb")
                 DownloadNotificationHelper.showSuccess(context, summary.title, result.cards.size)
                 ankiPreview = result
             } catch (e: AnkiWebException) {
