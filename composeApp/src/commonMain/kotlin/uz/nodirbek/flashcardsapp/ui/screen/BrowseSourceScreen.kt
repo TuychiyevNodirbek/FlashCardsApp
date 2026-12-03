@@ -11,6 +11,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.selection.selectable
+import kotlinx.coroutines.launch
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDeck
+import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDecks
+import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
+import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,8 +69,45 @@ private val sources = listOf(
 fun BrowseSourceScreen(
     onBackClick: () -> Unit,
     onSelectAnkiWeb: () -> Unit,
-    onSelectOpenTDB: () -> Unit
+    onSelectOpenTDB: () -> Unit,
+    deckTransferRepository: DeckTransferRepository,
+    onBuiltInDeckImported: (courseId: String) -> Unit
 ) {
+    val scope = rememberCoroutineScope()
+    var pendingDeck by remember { mutableStateOf<BuiltInDeck?>(null) }
+    var isImporting by remember { mutableStateOf(false) }
+    var importError by remember { mutableStateOf<String?>(null) }
+
+    pendingDeck?.let { deck ->
+        BuiltInLanguageDialog(
+            deck = deck,
+            isImporting = isImporting,
+            error = importError,
+            onDismiss = { if (!isImporting) { pendingDeck = null; importError = null } },
+            onConfirm = { lang ->
+                scope.launch {
+                    isImporting = true
+                    importError = null
+                    try {
+                        val file = BuiltInDecks.load(deck, lang)
+                        val courseId = deckTransferRepository.importDeck(file)
+                        Analytics.log(
+                            AnalyticsEvents.DECK_IMPORTED,
+                            "source" to "builtin_${deck.id}_${lang.code}",
+                            "cards" to deck.wordCount
+                        )
+                        pendingDeck = null
+                        onBuiltInDeckImported(courseId)
+                    } catch (e: Exception) {
+                        importError = "Не удалось добавить колоду: ${e.message}"
+                    } finally {
+                        isImporting = false
+                    }
+                }
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             UnifiedAppBar(
@@ -76,6 +126,30 @@ fun BrowseSourceScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text(
+                text = "Встроенные колоды",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+
+            BuiltInDecks.all.forEach { deck ->
+                SourceCard(
+                    source = DeckSource(
+                        id = deck.id,
+                        emoji = deck.emoji,
+                        name = deck.title,
+                        description = deck.description,
+                        tags = listOf("A1", "EN–RU", "EN–UZ", "Офлайн"),
+                        badge = "${deck.wordCount} слов",
+                        badgeColor = Color(0xFF58CC02)
+                    ),
+                    onClick = { pendingDeck = deck }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
             Text(
                 text = "Выберите источник",
                 style = MaterialTheme.typography.bodyMedium,
@@ -177,4 +251,61 @@ private fun SourceCard(source: DeckSource, onClick: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun BuiltInLanguageDialog(
+    deck: BuiltInDeck,
+    isImporting: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onConfirm: (TranslationLang) -> Unit
+) {
+    var selected by remember { mutableStateOf(TranslationLang.fromSystem()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(deck.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "Язык перевода / Tarjima tili",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TranslationLang.entries.forEach { lang ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .selectable(
+                                selected = selected == lang,
+                                enabled = !isImporting,
+                                onClick = { selected = lang }
+                            )
+                            .padding(vertical = 4.dp)
+                    ) {
+                        RadioButton(selected = selected == lang, onClick = null, enabled = !isImporting)
+                        Spacer(Modifier.width(8.dp))
+                        Text("English → ${lang.label}")
+                    }
+                }
+                if (error != null) {
+                    Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(selected) }, enabled = !isImporting) {
+                if (isImporting) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Добавить")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isImporting) { Text("Отмена") }
+        }
+    )
 }
