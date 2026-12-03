@@ -89,6 +89,16 @@ object BuiltInDecks {
             resourcePath = "files/decks/essential_level5.tsv",
             wordCount = 566,
             colorHex = "#FF4B4B"
+        ),
+        BuiltInDeck(
+            id = "essential_level6",
+            emoji = "📔",
+            title = "Essential Words · Level 6",
+            description = "Академическая и формальная лексика для B2: тексты, экзамены, работа.",
+            level = "B2",
+            resourcePath = "files/decks/essential_level6.tsv",
+            wordCount = 488,
+            colorHex = "#2B70C9"
         )
     )
 
