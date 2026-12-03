@@ -29,6 +29,7 @@ data class BuiltInDeck(
     val emoji: String,
     val title: String,
     val description: String,
+    val level: String,
     val resourcePath: String,
     val wordCount: Int,
     val colorHex: String
@@ -43,10 +44,51 @@ object BuiltInDecks {
             id = "essential_level1",
             emoji = "📗",
             title = "Essential Words · Level 1",
-            description = "600 самых частых английских слов для начинающих (A1). Перевод на русский или узбекский.",
+            description = "Самые частые слова для начинающих. Перевод на русский или узбекский.",
+            level = "A1",
             resourcePath = "files/decks/essential_level1.tsv",
             wordCount = 600,
             colorHex = "#58CC02"
+        ),
+        BuiltInDeck(
+            id = "essential_level2",
+            emoji = "📘",
+            title = "Essential Words · Level 2",
+            description = "Повседневная лексика — быт, работа, путешествия. Перевод на русский или узбекский.",
+            level = "A2",
+            resourcePath = "files/decks/essential_level2.tsv",
+            wordCount = 657,
+            colorHex = "#1CB0F6"
+        ),
+        BuiltInDeck(
+            id = "essential_level3",
+            emoji = "📙",
+            title = "Essential Words · Level 3",
+            description = "Расширяем словарь — эмоции, общество, абстрактные понятия. Перевод на русский или узбекский.",
+            level = "A2+",
+            resourcePath = "files/decks/essential_level3.tsv",
+            wordCount = 645,
+            colorHex = "#CE82FF"
+        ),
+        BuiltInDeck(
+            id = "essential_level4",
+            emoji = "📕",
+            title = "Essential Words · Level 4",
+            description = "Лексика среднего уровня для чтения и экзаменов. Перевод на русский или узбекский.",
+            level = "B1",
+            resourcePath = "files/decks/essential_level4.tsv",
+            wordCount = 554,
+            colorHex = "#FF9600"
+        ),
+        BuiltInDeck(
+            id = "essential_level5",
+            emoji = "📓",
+            title = "Essential Words · Level 5",
+            description = "Продвинутая лексика — от B1 к B2. Перевод на русский или узбекский.",
+            level = "B1+",
+            resourcePath = "files/decks/essential_level5.tsv",
+            wordCount = 566,
+            colorHex = "#FF4B4B"
         )
     )
 

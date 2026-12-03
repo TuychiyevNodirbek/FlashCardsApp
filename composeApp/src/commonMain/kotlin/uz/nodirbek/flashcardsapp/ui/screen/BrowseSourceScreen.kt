@@ -140,7 +140,7 @@ fun BrowseSourceScreen(
                         emoji = deck.emoji,
                         name = deck.title,
                         description = deck.description,
-                        tags = listOf("A1", "EN–RU", "EN–UZ", "Офлайн"),
+                        tags = listOf(deck.level, "EN–RU", "EN–UZ", "Офлайн"),
                         badge = "${deck.wordCount} слов",
                         badgeColor = Color(0xFF58CC02)
                     ),
