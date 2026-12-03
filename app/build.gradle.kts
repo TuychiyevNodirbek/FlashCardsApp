@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     id("kotlin-kapt")
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 android {
@@ -86,6 +88,11 @@ dependencies {
     // использует мультиплатформенный org.jetbrains.androidx.navigation, и NavHostController
     // должен быть ОДНИМ и тем же типом по обе стороны вызова.
     implementation(libs.jetbrains.navigation.compose)
+
+    // Firebase: Analytics + Crashlytics
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
 
     // Room
     implementation(libs.androidx.room.runtime)

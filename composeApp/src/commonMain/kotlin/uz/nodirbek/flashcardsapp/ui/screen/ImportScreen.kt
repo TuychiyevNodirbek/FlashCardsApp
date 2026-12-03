@@ -1,5 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -288,6 +291,7 @@ fun ImportScreen(
                                             isLoading = true
                                             try {
                                                 deckTransferRepository!!.importDeck(preview)
+                                                Analytics.log(AnalyticsEvents.DECK_IMPORTED, "source" to "fdeck", "cards" to totalWords)
                                                 fdeckPreview = null
                                                 importedCount = totalWords
                                                 isSuccess = true

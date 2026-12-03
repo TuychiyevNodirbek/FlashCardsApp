@@ -1,5 +1,8 @@
 package uz.nodirbek.flashcardsapp
 
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -71,6 +74,7 @@ fun App(container: AppContainer, startDestination: String? = null) {
                     onFinish = {
                         scope.launch {
                             container.preferencesDataStore.setOnboardingSeen()
+                            Analytics.log(AnalyticsEvents.ONBOARDING_COMPLETE)
                             onboardingSeen = true
                         }
                     }

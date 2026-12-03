@@ -1,5 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.components
 
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
@@ -36,6 +39,7 @@ actual fun rememberFileImportLauncher(onResult: (FileImportOutcome) -> Unit): Fi
             scope.launch {
                 try {
                     onResult(FileImportOutcome.Anki(ankiImporter.import(uri)))
+                    Analytics.log(AnalyticsEvents.DECK_IMPORTED, "source" to "apkg_file")
                 } catch (e: AnkiImportException) {
                     onResult(FileImportOutcome.Error(e.message ?: "Не удалось прочитать файл Anki"))
                 } catch (e: Exception) {
