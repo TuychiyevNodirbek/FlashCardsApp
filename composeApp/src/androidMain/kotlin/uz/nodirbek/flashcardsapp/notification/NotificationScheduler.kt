@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase
 import java.util.Calendar
 
@@ -35,24 +34,8 @@ class NotificationScheduler(private val context: Context) {
             }
         }
 
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            }
-        } catch (e: SecurityException) {
-            // Handle missing SCHEDULE_EXACT_ALARM permission
-        }
+        // Inexact on purpose: exact alarms need SCHEDULE_EXACT_ALARM, which is denied by default on Android 14+.
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
     }
 
     /** Schedule a daily 20:00 streak-protection warning if streak > 0 and user hasn't studied yet. */
@@ -73,14 +56,7 @@ class NotificationScheduler(private val context: Context) {
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_MONTH, 1)
         }
 
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-            } else {
-                @Suppress("DEPRECATION")
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-            }
-        } catch (e: SecurityException) { /* missing permission */ }
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
     }
 
     fun cancelReminder() {
