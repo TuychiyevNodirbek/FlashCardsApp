@@ -398,7 +398,13 @@ fun NavGraph(
                 BrowseSourceScreen(
                     onBackClick = { navController.popBackStack() },
                     onSelectAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
-                    onSelectOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) }
+                    onSelectOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) },
+                    deckTransferRepository = container.deckTransferRepository,
+                    onBuiltInDeckImported = { courseId ->
+                        navController.navigate(Screen.Deck.createRoute(courseId)) {
+                            popUpTo(Screen.BrowseSource.route) { inclusive = true }
+                        }
+                    }
                 )
             }
 
