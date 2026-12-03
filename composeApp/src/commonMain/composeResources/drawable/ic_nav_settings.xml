@@ -8,47 +8,47 @@
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M3,6 L21,6"/>
     <!-- Top knob -->
     <path
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M8,6 A0,0 0,0 1,8 6"/>
     <path
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M8,3 L8,9"/>
     <!-- Middle line -->
     <path
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M3,12 L21,12"/>
     <!-- Middle knob -->
     <path
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M16,9 L16,15"/>
     <!-- Bottom line -->
     <path
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M3,18 L21,18"/>
     <!-- Bottom knob -->
     <path
         android:strokeColor="#000000"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:pathData="M12,15 L12,21"/>
 </vector>
