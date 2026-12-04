@@ -29,6 +29,7 @@ import uz.nodirbek.flashcardsapp.shared.model.Deck
 import uz.nodirbek.flashcardsapp.shared.model.isDueReview
 import uz.nodirbek.flashcardsapp.shared.model.isNew
 import uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase
+import uz.nodirbek.flashcardsapp.util.searchContains
 import uz.nodirbek.flashcardsapp.ui.state.DeletedCardBatch
 import uz.nodirbek.flashcardsapp.ui.state.DeletedDeckItem
 import uz.nodirbek.flashcardsapp.ui.state.DeckWithStats
@@ -547,7 +548,7 @@ class HomeViewModel(
         decks: List<DeckWithStats>
     ): List<DeckWithStats> {
         return decks.filter { item ->
-            item.deck.name.contains(query, ignoreCase = true) ||
+            item.deck.name.searchContains(query) ||
             searchDecks(query, item.children).isNotEmpty()
         }.map { item ->
             item.copy(children = searchDecks(query, item.children))

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
+import uz.nodirbek.flashcardsapp.util.searchNormalized
 import uz.nodirbek.flashcardsapp.ui.state.DeckWithStats
 import uz.nodirbek.flashcardsapp.ui.components.UnifiedAppBar
 import uz.nodirbek.flashcardsapp.ui.theme.OutfitFamily
@@ -395,10 +396,10 @@ private fun LibrarySearchField(query: String, onQueryChange: (String) -> Unit) {
 
 @Composable
 private fun SearchResults(query: String, wordIndex: List<WordHit>?, onOpen: (BuiltInDeck) -> Unit) {
-    val q = query.lowercase()
+    val q = query.searchNormalized()
     val decks = BuiltInDecks.all.filter {
-        it.title.lowercase().contains(q) || it.levelName.lowercase().contains(q) ||
-            it.level.lowercase() == q || it.description.lowercase().contains(q)
+        it.title.searchNormalized().contains(q) || it.levelName.searchNormalized().contains(q) ||
+            it.level.searchNormalized() == q || it.description.searchNormalized().contains(q)
     }
     if (decks.isNotEmpty()) {
         SectionTitle("Курсы и наборы", null)
@@ -413,9 +414,9 @@ private fun SearchResults(query: String, wordIndex: List<WordHit>?, onOpen: (Bui
     }
     // Сначала точные совпадения и начало слова, потом вхождения.
     val hits = wordIndex
-        .filter { it.en.lowercase().contains(q) || it.ru.lowercase().contains(q) || it.uz.lowercase().contains(q) }
+        .filter { it.en.searchNormalized().contains(q) || it.ru.searchNormalized().contains(q) || it.uz.searchNormalized().contains(q) }
         .sortedBy { h ->
-            val words = listOf(h.en, h.ru, h.uz).map { it.lowercase() }
+            val words = listOf(h.en, h.ru, h.uz).map { it.searchNormalized() }
             when {
                 words.any { it == q } -> 0
                 words.any { it.startsWith(q) } -> 1

@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -330,9 +331,28 @@ fun SettingsScreen(
                 }
             }
 
+            // Privacy policy (обязательна для Google Play и App Store)
+            item {
+                val uriHandler = LocalUriHandler.current
+                Spacer(Modifier.height(20.dp))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        "Политика конфиденциальности",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontFamily = OutfitFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+
             // App version
             item {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(8.dp))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text("FlashCards App v2.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
@@ -450,3 +470,6 @@ private fun TtsLangSelector(selected: String, onSelect: (String) -> Unit) {
         }
     }
 }
+
+/** Политика конфиденциальности: docs/privacy-policy.html, опубликованная через GitHub Pages. */
+const val PRIVACY_POLICY_URL = "https://tuychiyevnodirbek.github.io/FlashCardsApp/privacy-policy.html"
