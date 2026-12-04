@@ -53,14 +53,14 @@ fun PlacementTestScreen(
     var lang by remember { mutableStateOf(TranslationLang.fromSystem()) }
     var questions by remember { mutableStateOf<List<PlacementQuestion>>(emptyList()) }
     var index by remember { mutableIntStateOf(0) }
-    val correctByLevel = remember { IntArray(BuiltInDecks.all.size) }
+    val correctByLevel = remember { IntArray(BuiltInDecks.levels.size) }
     var picked by remember { mutableStateOf<Int?>(null) }
 
     fun finish() {
         val level = PlacementTest.recommend(correctByLevel)
         Analytics.log(
             AnalyticsEvents.PLACEMENT_COMPLETE,
-            "level" to BuiltInDecks.all[level].level,
+            "level" to BuiltInDecks.levels[level].level,
             "answered" to index + 1,
             "entry_point" to entryPoint
         )
@@ -175,7 +175,7 @@ private fun QuestionContent(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Вопрос $number из $total · ${BuiltInDecks.all[question.levelIndex].level}",
+            "Вопрос $number из $total · ${BuiltInDecks.levels[question.levelIndex].level}",
             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.weight(0.6f))
@@ -226,7 +226,7 @@ private fun ResultContent(
     onCourseAdded: (String) -> Unit,
     onChooseOtherLevel: () -> Unit
 ) {
-    val deck = BuiltInDecks.all[levelIndex]
+    val deck = BuiltInDecks.levels[levelIndex]
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }

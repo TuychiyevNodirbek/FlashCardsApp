@@ -23,6 +23,14 @@ enum class TranslationLang(val code: String, val label: String, val partLabel: S
     }
 }
 
+/** Полка библиотеки, на которой стоит встроенная колода. */
+enum class Shelf(val title: String, val subtitle: String) {
+    LEVELS("Курсы по уровням", "Большие курсы от A1 до C1 с переводом на русский или узбекский"),
+    EXAM("Для экзаменов", "Лексика, которая чаще всего встречается на экзаменах"),
+    TOPIC("По темам", "Короткие наборы: начните с того, что нужно сейчас"),
+    GRAMMAR("Грамматика", "Слова, которые учат списком")
+}
+
 /**
  * Встроенная колода, лежащая в ресурсах приложения (работает офлайн).
  * Файл — TSV с заголовком `en	ru	uz`; оборот карточки берётся из колонки выбранного языка.
@@ -37,7 +45,8 @@ data class BuiltInDeck(
     val levelName: String,
     val resourcePath: String,
     val wordCount: Int,
-    val colorHex: String
+    val colorHex: String,
+    val shelf: Shelf = Shelf.LEVELS
 )
 
 object BuiltInDecks {
@@ -121,8 +130,95 @@ object BuiltInDecks {
             resourcePath = "files/decks/essential_level7.tsv",
             wordCount = 491,
             colorHex = "#7B3FE4"
+        ),
+        BuiltInDeck(
+            id = "exam_ielts",
+            emoji = "🎓",
+            title = "IELTS: академическая лексика",
+            description = "Слова для Writing и Reading: описание графиков, аргументы, связки.",
+            level = "B2",
+            levelName = "IELTS: академическая лексика",
+            resourcePath = "files/decks/exam_ielts.tsv",
+            wordCount = 45,
+            colorHex = "#2B70C9",
+            shelf = Shelf.EXAM
+        ),
+        BuiltInDeck(
+            id = "topic_travel",
+            emoji = "✈️",
+            title = "Путешествия",
+            description = "Аэропорт, гостиница, вокзал — всё для поездки.",
+            level = "A2",
+            levelName = "Путешествия",
+            resourcePath = "files/decks/topic_travel.tsv",
+            wordCount = 45,
+            colorHex = "#1CB0F6",
+            shelf = Shelf.TOPIC
+        ),
+        BuiltInDeck(
+            id = "topic_food",
+            emoji = "🍽️",
+            title = "Еда и кафе",
+            description = "Продукты, блюда, вкусы и заказ в кафе.",
+            level = "A1",
+            levelName = "Еда и кафе",
+            resourcePath = "files/decks/topic_food.tsv",
+            wordCount = 47,
+            colorHex = "#58CC02",
+            shelf = Shelf.TOPIC
+        ),
+        BuiltInDeck(
+            id = "topic_it",
+            emoji = "💻",
+            title = "IT и технологии",
+            description = "Компьютер, интернет и слова из работы разработчика.",
+            level = "A2",
+            levelName = "IT и технологии",
+            resourcePath = "files/decks/topic_it.tsv",
+            wordCount = 45,
+            colorHex = "#7B3FE4",
+            shelf = Shelf.TOPIC
+        ),
+        BuiltInDeck(
+            id = "topic_business",
+            emoji = "💼",
+            title = "Бизнес и работа",
+            description = "Офис, собеседование, продажи и переговоры.",
+            level = "B1",
+            levelName = "Бизнес и работа",
+            resourcePath = "files/decks/topic_business.tsv",
+            wordCount = 45,
+            colorHex = "#FF9600",
+            shelf = Shelf.TOPIC
+        ),
+        BuiltInDeck(
+            id = "grammar_phrasal",
+            emoji = "🧩",
+            title = "Фразовые глаголы",
+            description = "45 самых нужных фразовых глаголов: give up, find out, look after…",
+            level = "B1",
+            levelName = "Фразовые глаголы",
+            resourcePath = "files/decks/grammar_phrasal.tsv",
+            wordCount = 45,
+            colorHex = "#CE82FF",
+            shelf = Shelf.GRAMMAR
+        ),
+        BuiltInDeck(
+            id = "grammar_irregular",
+            emoji = "🔁",
+            title = "Неправильные глаголы",
+            description = "Три формы самых частых неправильных глаголов: go – went – gone.",
+            level = "A2",
+            levelName = "Неправильные глаголы",
+            resourcePath = "files/decks/grammar_irregular.tsv",
+            wordCount = 54,
+            colorHex = "#FF4B4B",
+            shelf = Shelf.GRAMMAR
         )
     )
+
+    /** Только курсы по уровням A1–C1 (для теста на уровень и стартового экрана). */
+    val levels: List<BuiltInDeck> get() = all.filter { it.shelf == Shelf.LEVELS }
 
     /** Несколько слов курса для предпросмотра: пары «английский → перевод». */
     @OptIn(ExperimentalResourceApi::class)
@@ -137,6 +233,13 @@ object BuiltInDecks {
         val text = Res.readBytes(deck.resourcePath).decodeToString()
         return buildDeck(deck, text, lang).subRows.flatMap { it.cards }.map { it.front to it.back }
     }
+
+    /** Строки TSV без заголовка: [английский, русский, узбекский] — для поиска по словам. */
+    @OptIn(ExperimentalResourceApi::class)
+    suspend fun rows(deck: BuiltInDeck): List<List<String>> =
+        Res.readBytes(deck.resourcePath).decodeToString()
+            .lineSequence().map { it.trimEnd('\r') }.filter { it.isNotBlank() }
+            .drop(1).map { line -> line.split('\t').map { it.trim() } }.toList()
 
     /** Сколько частей получится в курсе. */
     fun partCount(deck: BuiltInDeck): Int = (deck.wordCount + PART_SIZE - 1) / PART_SIZE

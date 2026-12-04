@@ -18,7 +18,7 @@ object PlacementTest {
     private const val PASS_SHARE = 0.75
 
     suspend fun build(lang: TranslationLang, random: kotlin.random.Random = kotlin.random.Random): List<PlacementQuestion> =
-        BuiltInDecks.all.flatMapIndexed { levelIndex, deck ->
+        BuiltInDecks.levels.flatMapIndexed { levelIndex, deck ->
             val words = BuiltInDecks.words(deck, lang)
                 // Однословные пункты: так тест проверяет словарь, а не угадывание по длине фразы.
                 .filter { (en, tr) -> ' ' !in en && tr.length <= 40 }

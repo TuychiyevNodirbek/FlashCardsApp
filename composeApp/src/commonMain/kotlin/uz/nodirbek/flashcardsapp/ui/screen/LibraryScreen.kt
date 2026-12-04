@@ -22,6 +22,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDeck
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDecks
+import uz.nodirbek.flashcardsapp.data.builtin.Shelf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
 import uz.nodirbek.flashcardsapp.ui.state.DeckWithStats
@@ -47,6 +51,18 @@ fun LibraryScreen(
     var pendingDeck by remember { mutableStateOf<BuiltInDeck?>(null) }
     var isImporting by remember { mutableStateOf(false) }
     var importError by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    // Слова всех встроенных колод для поиска; грузим один раз при первом поиске.
+    var wordIndex by remember { mutableStateOf<List<WordHit>?>(null) }
+    LaunchedEffect(query.isNotBlank()) {
+        if (query.isNotBlank() && wordIndex == null) {
+            wordIndex = BuiltInDecks.all.flatMap { deck ->
+                runCatching { BuiltInDecks.rows(deck) }.getOrDefault(emptyList()).map { r ->
+                    WordHit(deck, r.getOrElse(0) { "" }, r.getOrElse(1) { "" }, r.getOrElse(2) { "" })
+                }
+            }
+        }
+    }
 
     pendingDeck?.let { deck ->
         CoursePreviewSheet(
@@ -86,19 +102,30 @@ fun LibraryScreen(
                 .padding(bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            PlacementBanner(onClick = onPlacementTest)
-            Spacer(Modifier.height(6.dp))
-            SectionTitle("Курсы английского", "Готовые колоды с переводом на русский или узбекский")
-            BuiltInDecks.all.forEach { deck ->
-                // Курс уже добавлен — открываем его, а не создаём копию.
-                val existing = myDecks.firstOrNull { it.deck.parentId == null && it.deck.name.startsWith(deck.title) }
-                CourseRow(
-                    deck = deck,
-                    progress = existing?.let { courseProgress(it) },
-                    onClick = { if (existing != null) onOpenDeck(existing.deck.id) else pendingDeck = deck }
-                )
+            // Курс уже добавлен — открываем его, а не создаём копию.
+            fun existingOf(deck: BuiltInDeck) =
+                myDecks.firstOrNull { it.deck.parentId == null && it.deck.name.startsWith("${deck.title} (") }
+            fun open(deck: BuiltInDeck) {
+                val existing = existingOf(deck)
+                if (existing != null) onOpenDeck(existing.deck.id) else pendingDeck = deck
             }
 
+            LibrarySearchField(query = query, onQueryChange = { query = it })
+
+            if (query.isBlank()) {
+                PlacementBanner(onClick = onPlacementTest)
+                Shelf.entries.forEach { shelf ->
+                    Spacer(Modifier.height(6.dp))
+                    SectionTitle(shelf.title, shelf.subtitle)
+                    BuiltInDecks.all.filter { it.shelf == shelf }.forEach { deck ->
+                        CourseRow(deck = deck, progress = existingOf(deck)?.let { courseProgress(it) }, onClick = { open(deck) })
+                    }
+                }
+            } else {
+                SearchResults(query = query.trim(), wordIndex = wordIndex, onOpen = ::open)
+            }
+
+            if (query.isNotBlank()) return@Column
             Spacer(Modifier.height(10.dp))
             SectionTitle("Свои слова", "Перенесите колоду из другого приложения")
             SourceRow(
@@ -153,17 +180,23 @@ private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () 
             Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Text(deck.level, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            if (deck.shelf == Shelf.LEVELS) {
+                Text(deck.level, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            } else {
+                Text(deck.emoji, fontSize = 20.sp)
+            }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                "${deck.levelName} · ${deck.title.substringAfter("· ")}",
+                if (deck.shelf == Shelf.LEVELS) "${deck.levelName} · ${deck.title.substringAfter("· ")}" else deck.title,
                 fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (progress == null) {
-                Text("${deck.wordCount} слов · EN → RU / UZ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (deck.shelf == Shelf.LEVELS) "${deck.wordCount} слов · EN → RU / UZ" else "${deck.level} · ${deck.wordCount} слов",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Text(
                     "Начато ${progress.started} из ${progress.total} слов",
@@ -272,7 +305,12 @@ private fun CoursePreviewSheet(
             Text(deck.description, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
             Text(
-                "${deck.wordCount} слов · ${BuiltInDecks.partCount(deck)} частей · юниты по 10 слов",
+                buildString {
+                    append("${deck.wordCount} слов · ")
+                    val parts = BuiltInDecks.partCount(deck)
+                    if (parts > 1) append("$parts частей · ")
+                    append("юниты по 10 слов")
+                },
                 fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary
             )
 
@@ -332,6 +370,78 @@ private fun CoursePreviewSheet(
                 if (isImporting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 else Text("Добавить курс", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
+        }
+    }
+}
+
+/** Слово встроенной колоды, найденное поиском. */
+private data class WordHit(val deck: BuiltInDeck, val en: String, val ru: String, val uz: String)
+
+@Composable
+private fun LibrarySearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        placeholder = { Text("Курс, тема или слово: airport, аэропорт…") },
+        leadingIcon = { Icon(Icons.Default.Search, null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Default.Close, "Очистить") }
+        }
+    )
+}
+
+@Composable
+private fun SearchResults(query: String, wordIndex: List<WordHit>?, onOpen: (BuiltInDeck) -> Unit) {
+    val q = query.lowercase()
+    val decks = BuiltInDecks.all.filter {
+        it.title.lowercase().contains(q) || it.levelName.lowercase().contains(q) ||
+            it.level.lowercase() == q || it.description.lowercase().contains(q)
+    }
+    if (decks.isNotEmpty()) {
+        SectionTitle("Курсы и наборы", null)
+        decks.forEach { deck -> CourseRow(deck = deck, progress = null, onClick = { onOpen(deck) }) }
+    }
+    if (q.length < 2) return
+    if (wordIndex == null) {
+        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+        }
+        return
+    }
+    // Сначала точные совпадения и начало слова, потом вхождения.
+    val hits = wordIndex
+        .filter { it.en.lowercase().contains(q) || it.ru.lowercase().contains(q) || it.uz.lowercase().contains(q) }
+        .sortedBy { h ->
+            val words = listOf(h.en, h.ru, h.uz).map { it.lowercase() }
+            when {
+                words.any { it == q } -> 0
+                words.any { it.startsWith(q) } -> 1
+                else -> 2
+            }
+        }
+        .take(40)
+    Spacer(Modifier.height(6.dp))
+    SectionTitle("Слова", if (hits.isEmpty()) "Ничего не нашлось" else "Нажмите, чтобы открыть курс со словом")
+    hits.forEach { h ->
+        val shape = RoundedCornerShape(12.dp)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                .clickable { onOpen(h.deck) }
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Text(h.en, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text("${h.ru} · ${h.uz}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "${h.deck.emoji} ${if (h.deck.shelf == Shelf.LEVELS) "${h.deck.levelName} · ${h.deck.level}" else h.deck.title}",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
