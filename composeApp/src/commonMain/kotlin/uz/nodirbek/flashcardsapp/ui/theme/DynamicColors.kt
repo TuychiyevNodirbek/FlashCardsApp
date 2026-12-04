@@ -1,6 +1,6 @@
 package uz.nodirbek.flashcardsapp.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
@@ -8,59 +8,59 @@ import androidx.compose.ui.graphics.Color
 
 @Composable
 fun dynamicBackground(): Color =
-    if (isSystemInDarkTheme()) FdDarkBackground else FdBackground
+    if (LocalIsDarkTheme.current) FdDarkBackground else FdBackground
 
 @Composable
 fun dynamicSurface(): Color =
-    if (isSystemInDarkTheme()) FdDarkSurface else FdSurface
+    if (LocalIsDarkTheme.current) FdDarkSurface else FdSurface
 
 @Composable
 fun dynamicSurface2(): Color =
-    if (isSystemInDarkTheme()) FdDarkSurface2 else FdSurface2
+    if (LocalIsDarkTheme.current) FdDarkSurface2 else FdSurface2
 
 @Composable
 fun dynamicText(): Color =
-    if (isSystemInDarkTheme()) FdDarkText else FdText
+    if (LocalIsDarkTheme.current) FdDarkText else FdText
 
 @Composable
 fun dynamicTextSub(): Color =
-    if (isSystemInDarkTheme()) FdDarkTextSub else FdTextSub
+    if (LocalIsDarkTheme.current) FdDarkTextSub else FdTextSub
 
 @Composable
 fun dynamicBorder(): Color =
-    if (isSystemInDarkTheme()) FdDarkBorder else FdBorder
+    if (LocalIsDarkTheme.current) FdDarkBorder else FdBorder
 
 @Composable
 fun dynamicPrimary(): Color =
-    if (isSystemInDarkTheme()) FdDarkPrimary else FdPrimary
+    if (LocalIsDarkTheme.current) FdDarkPrimary else FdPrimary
 
 @Composable
 fun dynamicPrimaryLight(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF2F3D7A) else FdPrimaryLight
+    if (LocalIsDarkTheme.current) Color(0xFF4A2A1C) else FdPrimaryLight
 
 @Composable
 fun dynamicGreen(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF4FD897) else FdGreen
+    if (LocalIsDarkTheme.current) Color(0xFF4FD897) else FdGreen
 
 @Composable
 fun dynamicGreenLight(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF1A3D2A) else FdGreenLight
+    if (LocalIsDarkTheme.current) Color(0xFF1A3D2A) else FdGreenLight
 
 @Composable
 fun dynamicRed(): Color =
-    if (isSystemInDarkTheme()) Color(0xFFFF8F8F) else FdRed
+    if (LocalIsDarkTheme.current) Color(0xFFFF8F8F) else FdRed
 
 @Composable
 fun dynamicRedLight(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF3D1A1A) else FdRedLight
+    if (LocalIsDarkTheme.current) Color(0xFF3D1A1A) else FdRedLight
 
 @Composable
 fun dynamicOrange(): Color =
-    if (isSystemInDarkTheme()) Color(0xFFFFB347) else FdOrange
+    if (LocalIsDarkTheme.current) Color(0xFFFFB347) else FdOrange
 
 @Composable
 fun dynamicOrangeLight(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF3D2A1A) else FdOrangeLight
+    if (LocalIsDarkTheme.current) Color(0xFF3D2A1A) else FdOrangeLight
 
 // ── AppBar Specific Colors ────────────────────────────────────────────────
 

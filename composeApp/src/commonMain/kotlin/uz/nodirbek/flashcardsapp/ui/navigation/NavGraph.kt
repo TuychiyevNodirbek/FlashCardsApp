@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +42,9 @@ fun NavGraph(
 
     val hazeState = remember { HazeState() }
     val lastCourseId by container.preferencesDataStore.lastCourseId.collectAsState(initial = null)
+    // Ежедневные задания; запись идёт в области всего графа, чтобы не прерываться при уходе с экрана юнита.
+    val dailyQuests = remember { uz.nodirbek.flashcardsapp.data.quests.DailyQuests(container.preferencesDataStore) }
+    val questScope = rememberCoroutineScope()
 
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
@@ -73,7 +77,8 @@ fun NavGraph(
                     unitRepository = container.unitRepository,
                     lastCourseId = lastCourseId,
                     onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) },
-                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("empty_state")) }
+                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("empty_state")) },
+                    dailyQuests = dailyQuests
                 )
             }
 
@@ -105,7 +110,7 @@ fun NavGraph(
             ) { entry ->
                 PlacementTestScreen(
                     deckTransferRepository = container.deckTransferRepository,
-                    entryPoint = entry.arguments?.getString(Screen.PlacementTest.ARG_FROM) ?: "unknown",
+                    entryPoint = entry.arguments?.read { getStringOrNull(Screen.PlacementTest.ARG_FROM) } ?: "unknown",
                     onBack = { navController.popBackStack() },
                     onCourseAdded = { courseId ->
                         navController.navigate(Screen.Deck.createRoute(courseId)) {
@@ -355,6 +360,7 @@ fun NavGraph(
                     onBack = { navController.popBackStack() },
                     onFinished = { correct, total ->
                         val xpEarned = homeViewModel.addXpForUnit(correct, total)
+                        questScope.launch { dailyQuests.recordUnit(correct, total) }
                         navController.navigate(Screen.UnitResult.createRoute(deckId, idx, correct, total, xpEarned)) {
                             popUpTo(Screen.UnitFlow.route) { inclusive = true }
                         }

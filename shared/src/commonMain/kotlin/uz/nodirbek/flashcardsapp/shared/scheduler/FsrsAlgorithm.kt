@@ -8,13 +8,15 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * FSRS-4.5 (Free Spaced Repetition Scheduler) — предсказывает вероятность вспомнить карточку
+ * FSRS-5 (Free Spaced Repetition Scheduler) — предсказывает вероятность вспомнить карточку
  * (retrievability) на основе "прочности" памяти (stability) и сложности карточки (difficulty),
  * и выбирает следующий интервал так, чтобы к моменту повторения retrievability была около
  * [REQUEST_RETENTION]. Точнее классического SM-2, т.к. учитывает фактическое время, прошедшее
  * с последнего повторения, а не только номер повторения.
  *
- * Стандартные веса FSRS-4.5 (w0..w18), опубликованы проектом open-spaced-repetition/fsrs4anki.
+ * Все формулы и веса — одной версии, FSRS-5 (open-spaced-repetition): степенная кривая забывания
+ * R = (1 + FACTOR·t/S)^DECAY, DECAY = −0.5, FACTOR = 19/81, и 19 весов w0..w18, где w17/w18 —
+ * краткосрочная стабильность для повторов в тот же день.
  */
 class FsrsAlgorithm(
     private val requestRetention: Double = 0.9,
@@ -39,7 +41,10 @@ class FsrsAlgorithm(
             val retrievability = retrievability(elapsedDays, oldStability)
 
             newDifficulty = nextDifficulty(oldDifficulty, grade)
-            newStability = if (grade == 1) {
+            newStability = if (elapsedDays == 0) {
+                // Повтор в тот же день (после «Забыл» или повторного показа): FSRS-5 short-term.
+                shortTermStability(oldStability, grade)
+            } else if (grade == 1) {
                 nextForgetStability(oldDifficulty, oldStability, retrievability)
             } else {
                 nextRecallStability(oldDifficulty, oldStability, retrievability, grade)
@@ -79,7 +84,10 @@ class FsrsAlgorithm(
     }
 
     private fun retrievability(elapsedDays: Int, stability: Double): Double =
-        (1 + elapsedDays / (9.0 * stability)).pow(-1.0)
+        (1 + FACTOR * elapsedDays / stability).pow(DECAY)
+
+    private fun shortTermStability(stability: Double, grade: Int): Double =
+        (stability * exp(w[17] * (grade - 3 + w[18]))).coerceAtLeast(0.1)
 
     private fun nextRecallStability(difficulty: Double, stability: Double, retrievability: Double, grade: Int): Double {
         val hardPenalty = if (grade == 2) w[15] else 1.0
@@ -93,14 +101,17 @@ class FsrsAlgorithm(
     }
 
     private fun nextForgetStability(difficulty: Double, stability: Double, retrievability: Double): Double {
-        return w[11] *
+        val longTerm = w[11] *
             difficulty.pow(-w[12]) *
             ((stability + 1).pow(w[13]) - 1) *
             exp((1 - retrievability) * w[14])
+        // FSRS-5: после забывания стабильность не может вырасти выше S / e^(w17·w18).
+        val cap = stability / exp(w[17] * w[18])
+        return minOf(longTerm, cap).coerceAtLeast(0.1)
     }
 
     private fun nextIntervalDays(stability: Double): Int {
-        val days = (9.0 * stability * (1.0 / requestRetention - 1.0))
+        val days = stability / FACTOR * (requestRetention.pow(1.0 / DECAY) - 1.0)
         return days.roundToInt().coerceIn(1, 36500)
     }
 
@@ -111,10 +122,13 @@ class FsrsAlgorithm(
     }
 
     companion object {
-        /** Дефолтные веса FSRS-4.5 (w0..w18). */
+        const val DECAY = -0.5
+        const val FACTOR = 19.0 / 81.0 // так, чтобы R(t = S) = 0.9
+
+        /** Дефолтные веса FSRS-5 (w0..w18). */
         val DEFAULT_WEIGHTS = doubleArrayOf(
-            0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234, 1.616,
-            0.1544, 1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407, 2.9466, 0.5034, 0.6567
+            0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575,
+            0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621
         )
     }
 }

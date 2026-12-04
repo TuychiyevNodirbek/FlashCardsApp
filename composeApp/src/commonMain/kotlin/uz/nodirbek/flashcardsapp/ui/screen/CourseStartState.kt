@@ -43,7 +43,7 @@ fun CourseStartState(
 ) {
     val scope = rememberCoroutineScope()
     var lang by remember { mutableStateOf(TranslationLang.fromSystem()) }
-    var selected by remember { mutableStateOf(BuiltInDecks.all.first()) }
+    var selected by remember { mutableStateOf(BuiltInDecks.levels.first()) }
     var isAdding by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -85,7 +85,7 @@ fun CourseStartState(
 
         Spacer(Modifier.height(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BuiltInDecks.all.forEach { deck ->
+            BuiltInDecks.levels.forEach { deck ->
                 LevelRow(
                     deck = deck,
                     selected = selected == deck,

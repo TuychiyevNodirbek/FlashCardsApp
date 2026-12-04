@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -33,8 +34,8 @@ private val LightColors = lightColorScheme(
 
 private val DarkColors = darkColorScheme(
     primary         = FdDarkPrimary,
-    onPrimary       = FdDarkText,  // Light text on dark primary
-    primaryContainer = Color(0xFF1A2F6B),
+    onPrimary       = Color(0xFF1C1A17),  // dark text on light terracotta
+    primaryContainer = Color(0xFF4A2A1C),
     secondary       = Color(0xFF4FD897),  // Lighter green for dark mode
     onSecondary     = FdDarkText,
     tertiary        = Color(0xFFA78BFA),
@@ -50,14 +51,27 @@ private val DarkColors = darkColorScheme(
     onError         = FdDarkText
 )
 
+/**
+ * Material You colour scheme from the system wallpaper (Android 12+).
+ * Returns null where unsupported (older Android, iOS) — caller falls back to the paper palette.
+ */
+@Composable
+expect fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme?
+
+/** Whether this device can produce Material You colours (to show/hide the setting). */
+expect val isDynamicColorSupported: Boolean
+
 @Composable
 fun FlashCardsAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val scheme = (if (dynamicColor) platformDynamicColorScheme(darkTheme) else null)
+        ?: if (darkTheme) DarkColors else LightColors
     CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
+            colorScheme = scheme,
             typography = Typography,
             content = content
         )

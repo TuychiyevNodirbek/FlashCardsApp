@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import uz.nodirbek.flashcardsapp.ui.navigation.NavGraph
 import uz.nodirbek.flashcardsapp.ui.screen.OnboardingScreen
+import uz.nodirbek.flashcardsapp.ui.screen.OnboardingResult
+import uz.nodirbek.flashcardsapp.ui.navigation.Screen
 import uz.nodirbek.flashcardsapp.ui.theme.FlashCardsAppTheme
 import uz.nodirbek.flashcardsapp.ui.viewmodel.HomeViewModel
 
@@ -58,12 +60,14 @@ fun App(container: AppContainer, startDestination: String? = null) {
 
     // null = ещё загружается, false = нужно показать онбординг, true = уже видели
     var onboardingSeen by remember { mutableStateOf<Boolean?>(null) }
+    // Куда перейти сразу после онбординга (курс или тест уровня)
+    var onboardingRoute by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         onboardingSeen = container.preferencesDataStore.onboardingSeen.first()
     }
 
-    FlashCardsAppTheme(darkTheme = darkTheme) {
+    FlashCardsAppTheme(darkTheme = darkTheme, dynamicColor = uiState.dynamicColor) {
         Surface(
             modifier = Modifier.fillMaxSize().navigationBarsPadding(),
             color = MaterialTheme.colorScheme.background
@@ -71,10 +75,26 @@ fun App(container: AppContainer, startDestination: String? = null) {
             when (onboardingSeen) {
                 null -> {} // ждём DataStore
                 false -> OnboardingScreen(
-                    onFinish = {
+                    deckTransferRepository = container.deckTransferRepository,
+                    onGoalSelected = { goal ->
+                        scope.launch { container.preferencesDataStore.setLearningGoal(goal) }
+                    },
+                    onFinish = { result ->
                         scope.launch {
                             container.preferencesDataStore.setOnboardingSeen()
-                            Analytics.log(AnalyticsEvents.ONBOARDING_COMPLETE)
+                            Analytics.log(
+                                AnalyticsEvents.ONBOARDING_COMPLETE,
+                                "result" to when (result) {
+                                    is OnboardingResult.CourseAdded -> "course"
+                                    OnboardingResult.TakePlacement -> "placement"
+                                    OnboardingResult.Skipped -> "skipped"
+                                }
+                            )
+                            onboardingRoute = when (result) {
+                                is OnboardingResult.CourseAdded -> Screen.Deck.createRoute(result.courseId)
+                                OnboardingResult.TakePlacement -> Screen.PlacementTest.createRoute("onboarding")
+                                OnboardingResult.Skipped -> null
+                            }
                             onboardingSeen = true
                         }
                     }
@@ -84,6 +104,10 @@ fun App(container: AppContainer, startDestination: String? = null) {
                     LaunchedEffect(Unit) {
                         if (startDestination != null) {
                             navController.navigate(startDestination)
+                        }
+                        onboardingRoute?.let {
+                            navController.navigate(it)
+                            onboardingRoute = null
                         }
                     }
                     NavGraph(

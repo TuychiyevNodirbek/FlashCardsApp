@@ -21,6 +21,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import uz.nodirbek.flashcardsapp.analytics.Analytics
 import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsUserProps
+import kotlinx.datetime.Clock
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDecks
 import uz.nodirbek.flashcardsapp.data.builtin.PlacementQuestion
 import uz.nodirbek.flashcardsapp.data.builtin.PlacementTest
@@ -28,6 +30,8 @@ import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
 import uz.nodirbek.flashcardsapp.ui.components.UnifiedAppBar
 import uz.nodirbek.flashcardsapp.ui.theme.OutfitFamily
+
+private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()
 
 private sealed interface Stage {
     data object Intro : Stage
@@ -53,18 +57,40 @@ fun PlacementTestScreen(
     var lang by remember { mutableStateOf(TranslationLang.fromSystem()) }
     var questions by remember { mutableStateOf<List<PlacementQuestion>>(emptyList()) }
     var index by remember { mutableIntStateOf(0) }
-    val correctByLevel = remember { IntArray(BuiltInDecks.all.size) }
+    val correctByLevel = remember { IntArray(BuiltInDecks.levels.size) }
     var picked by remember { mutableStateOf<Int?>(null) }
+    var startedAtMs by remember { mutableStateOf(0L) }
 
     fun finish() {
         val level = PlacementTest.recommend(correctByLevel)
+        val levelName = BuiltInDecks.levels[level].level
         Analytics.log(
             AnalyticsEvents.PLACEMENT_COMPLETE,
-            "level" to BuiltInDecks.all[level].level,
+            "level" to levelName,
             "answered" to index + 1,
+            "correct" to correctByLevel.sum(),
+            "duration_sec" to ((nowMs() - startedAtMs) / 1000).toInt(),
             "entry_point" to entryPoint
         )
+        Analytics.setUserProperty(AnalyticsUserProps.CEFR_LEVEL, levelName)
+        Analytics.setUserProperty(AnalyticsUserProps.TRANSLATION_LANG, lang.name)
         stage = Stage.Result(level)
+    }
+
+    // Ушёл с экрана посреди вопросов → placement_abandoned
+    val currentStage by rememberUpdatedState(stage)
+    val currentIndex by rememberUpdatedState(index)
+    DisposableEffect(Unit) {
+        onDispose {
+            if (currentStage == Stage.Questions) {
+                Analytics.log(
+                    AnalyticsEvents.PLACEMENT_ABANDONED,
+                    "question_index" to currentIndex,
+                    "elapsed_sec" to ((nowMs() - startedAtMs) / 1000).toInt(),
+                    "entry_point" to entryPoint
+                )
+            }
+        }
     }
 
     fun answer(option: Int?) {
@@ -99,6 +125,7 @@ fun PlacementTestScreen(
                         scope.launch {
                             questions = PlacementTest.build(lang)
                             index = 0; picked = null; correctByLevel.fill(0)
+                            startedAtMs = nowMs()
                             stage = Stage.Questions
                         }
                     }
@@ -175,7 +202,7 @@ private fun QuestionContent(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Вопрос $number из $total · ${BuiltInDecks.all[question.levelIndex].level}",
+            "Вопрос $number из $total · ${BuiltInDecks.levels[question.levelIndex].level}",
             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.weight(0.6f))
@@ -226,7 +253,7 @@ private fun ResultContent(
     onCourseAdded: (String) -> Unit,
     onChooseOtherLevel: () -> Unit
 ) {
-    val deck = BuiltInDecks.all[levelIndex]
+    val deck = BuiltInDecks.levels[levelIndex]
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }

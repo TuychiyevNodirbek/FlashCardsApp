@@ -22,7 +22,7 @@ class HomeScreenTest {
             }
         }
         // Verify title appears
-        composeTestRule.onNodeWithText("FlashDeck").assertExists()
+        composeTestRule.onNodeWithText("FlashCards App").assertExists()
     }
 
     @Test

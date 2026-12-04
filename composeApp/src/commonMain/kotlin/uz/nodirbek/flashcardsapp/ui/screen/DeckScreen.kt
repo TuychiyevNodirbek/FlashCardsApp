@@ -113,7 +113,8 @@ fun DeckScreen(
 
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.notebookBackground(),
+        containerColor = Color.Transparent,
         topBar = {
             Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 0.dp) {
                 Column {

@@ -26,7 +26,10 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
         private val XP_KEY = longPreferencesKey("xp")
         private val REMINDER_ENABLED_KEY = booleanPreferencesKey("reminder_enabled")
         private val REMINDER_TIME_KEY = stringPreferencesKey("reminder_time")
+        private val REMINDER_PROMPTED_KEY = booleanPreferencesKey("reminder_prompted")
+        private val LEARNING_GOAL_KEY = stringPreferencesKey("learning_goal") // exam|study|work|travel|self
         private val THEME_KEY = stringPreferencesKey("theme") // "light" | "dark" | "system"
+        private val DYNAMIC_COLOR_KEY = booleanPreferencesKey("dynamic_color") // Material You
         private val DAILY_GOAL_KEY = intPreferencesKey("daily_goal")
         private val DAILY_NEW_LIMIT_KEY = intPreferencesKey("daily_new_limit")
         private val DAILY_REVIEW_LIMIT_KEY = intPreferencesKey("daily_review_limit")
@@ -35,6 +38,7 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
         private val ONBOARDING_SEEN_KEY = booleanPreferencesKey("onboarding_seen")
         private val UNLOCKED_ACHIEVEMENTS_KEY = stringSetPreferencesKey("unlocked_achievements")
         private val LAST_COURSE_KEY = stringPreferencesKey("last_course_id") // курс последнего открытого юнита
+        private val QUEST_STATE_KEY = stringPreferencesKey("daily_quest_state") // «дата|юниты|слова|идеальные|бонус»
     }
 
     val streak: Flow<Int> = dataStore.data.map { it[STREAK_KEY] ?: 0 }
@@ -44,6 +48,7 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
     val reminderEnabled: Flow<Boolean> = dataStore.data.map { it[REMINDER_ENABLED_KEY] ?: false }
     val reminderTime: Flow<String> = dataStore.data.map { it[REMINDER_TIME_KEY] ?: "09:00" }
     val theme: Flow<String> = dataStore.data.map { it[THEME_KEY] ?: "system" }
+    val dynamicColor: Flow<Boolean> = dataStore.data.map { it[DYNAMIC_COLOR_KEY] ?: false }
     val dailyGoal: Flow<Int> = dataStore.data.map { it[DAILY_GOAL_KEY] ?: 20 }
     val dailyNewLimit: Flow<Int> = dataStore.data.map { it[DAILY_NEW_LIMIT_KEY] ?: 20 }
     val dailyReviewLimit: Flow<Int> = dataStore.data.map { it[DAILY_REVIEW_LIMIT_KEY] ?: 100 }
@@ -52,6 +57,12 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
     val onboardingSeen: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_SEEN_KEY] ?: false }
     val unlockedAchievements: Flow<Set<String>> = dataStore.data.map { it[UNLOCKED_ACHIEVEMENTS_KEY] ?: emptySet() }
     val lastCourseId: Flow<String?> = dataStore.data.map { it[LAST_COURSE_KEY] }
+    val questState: Flow<String?> = dataStore.data.map { it[QUEST_STATE_KEY] }
+
+    /** Атомарно читает и перезаписывает состояние ежедневных заданий. */
+    suspend fun updateQuestState(transform: (String?) -> String) {
+        dataStore.edit { it[QUEST_STATE_KEY] = transform(it[QUEST_STATE_KEY]) }
+    }
 
     suspend fun setStreak(value: Int) {
         dataStore.edit { it[STREAK_KEY] = value }
@@ -76,6 +87,20 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[REMINDER_ENABLED_KEY] = value }
     }
 
+    /** Предлагали ли уже напоминания после первой сессии (спрашиваем один раз). */
+    val reminderPrompted: Flow<Boolean> = dataStore.data.map { it[REMINDER_PROMPTED_KEY] ?: false }
+
+    /** Цель обучения из онбординга — для персонализации курсов и аналитики. */
+    val learningGoal: Flow<String?> = dataStore.data.map { it[LEARNING_GOAL_KEY] }
+
+    suspend fun setLearningGoal(value: String) {
+        dataStore.edit { it[LEARNING_GOAL_KEY] = value }
+    }
+
+    suspend fun setReminderPrompted() {
+        dataStore.edit { it[REMINDER_PROMPTED_KEY] = true }
+    }
+
     suspend fun setReminderTime(value: String) {
         dataStore.edit { it[REMINDER_TIME_KEY] = value }
     }
@@ -93,6 +118,10 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setTheme(value: String) {
         dataStore.edit { it[THEME_KEY] = value }
+    }
+
+    suspend fun setDynamicColor(value: Boolean) {
+        dataStore.edit { it[DYNAMIC_COLOR_KEY] = value }
     }
 
     suspend fun setDailyGoal(value: Int) {

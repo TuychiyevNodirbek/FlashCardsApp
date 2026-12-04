@@ -24,7 +24,7 @@ class TransitionsTest {
 
         // Verify transition components exist
         composeTestRule.waitUntil(timeoutMillis = 5000) {
-            composeTestRule.onNodeWithText("FlashDeck").isDisplayed()
+            composeTestRule.onNodeWithText("FlashCards App").isDisplayed()
         }
     }
 
