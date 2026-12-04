@@ -5,6 +5,7 @@ sealed class Screen(val route: String) {
     // ── Bottom-nav roots ──────────────────────────────────────────────
     object Home : Screen("home")
     object Stats : Screen("stats")
+    object Library : Screen("library")
     object Settings : Screen("settings")
 
     // ── Deck detail ───────────────────────────────────────────────────
@@ -67,11 +68,14 @@ sealed class Screen(val route: String) {
     // ── Misc ──────────────────────────────────────────────────────────
     object RecentlyDeleted : Screen("recently-deleted")
     object Import : Screen("import")
-    object BrowseSource : Screen("browse-source")
     object AnkiWebBrowse : Screen("anki-web-browse")
     object OpenTDBBrowse : Screen("opentdb-browse")
+    object PlacementTest : Screen("placement-test?from={from}") {
+        fun createRoute(from: String) = "placement-test?from=$from"
+        const val ARG_FROM = "from"
+    }
 
     companion object {
-        val bottomNavRoots = setOf(Home.route, Stats.route, Settings.route)
+        val bottomNavRoots = setOf(Home.route, Library.route, Stats.route, Settings.route)
     }
 }

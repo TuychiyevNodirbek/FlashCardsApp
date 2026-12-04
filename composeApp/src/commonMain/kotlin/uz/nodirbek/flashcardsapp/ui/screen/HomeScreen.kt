@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
+import uz.nodirbek.flashcardsapp.shared.data.repository.UnitRepository
+import uz.nodirbek.flashcardsapp.ui.components.ContinueCourseCard
 import uz.nodirbek.flashcardsapp.shared.model.Deck
 import uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase
 import kotlin.math.ceil
@@ -69,7 +71,11 @@ fun HomeScreen(
     onNavigateToStudy: () -> Unit,
     onNavigateToImport: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToDeck: (String) -> Unit = {}
+    onNavigateToDeck: (String) -> Unit = {},
+    unitRepository: UnitRepository? = null,
+    lastCourseId: String? = null,
+    onOpenUnit: (deckId: String, unitIndex: Int) -> Unit = { _, _ -> },
+    onPlacementTest: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var searchOpen by remember { mutableStateOf(false) }
@@ -197,6 +203,14 @@ fun HomeScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = FdPrimary)
                 }
+            } else if (uiState.decks.isEmpty() && deckTransferRepository != null) {
+                CourseStartState(
+                    deckTransferRepository = deckTransferRepository,
+                    onCourseAdded = onNavigateToDeck,
+                    onCreateDeck = { showAddDeckSheet = true },
+                    onImport = onNavigateToImport,
+                    onPlacementTest = onPlacementTest
+                )
             } else if (filteredDecks.isEmpty()) {
                 EmptyHomeState(
                     onCreateDeck = { showAddDeckSheet = true },
@@ -206,6 +220,14 @@ fun HomeScreen(
                 // Цель дня + повторение
                 val reviewedToday = remember(uiState.allStats, today) {
                     uiState.allStats.firstOrNull { it.date == today }?.reviewCount ?: 0
+                }
+                if (unitRepository != null && searchQuery.isBlank()) {
+                    ContinueCourseCard(
+                        courses = uiState.decks,
+                        lastCourseId = lastCourseId,
+                        unitRepository = unitRepository,
+                        onOpenUnit = onOpenUnit
+                    )
                 }
                 TopBannerCarousel(
                     banners = homeBanners(

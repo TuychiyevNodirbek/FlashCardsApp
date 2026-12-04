@@ -52,7 +52,6 @@ private val TTS_LANGS = listOf(
 fun SettingsScreen(
     viewModel: HomeViewModel,
     onBackClick: () -> Unit = {},
-    onImportClick: () -> Unit = {},
     onNavigateToDeleted: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -266,22 +265,6 @@ fun SettingsScreen(
             // ── ДАННЫЕ ───────────────────────────────────────────────────
             item {
                 SectionLabel("ДАННЫЕ")
-                SettingsGroup {
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .clickable(onClick = onImportClick)
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("📂", fontSize = 20.sp)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text("Импортировать CSV", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = FdPrimary)
-                            Text("Загрузить карточки из файла", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
                 SettingsGroup {
                     val deletedCount = uiState.deletedDecks.size + uiState.deletedCardBatches.size
                     Row(

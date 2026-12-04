@@ -20,6 +20,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import uz.nodirbek.flashcardsapp.AppContainer
+import uz.nodirbek.flashcardsapp.shared.data.repository.NextUnit
 import uz.nodirbek.flashcardsapp.ui.screen.*
 import uz.nodirbek.flashcardsapp.ui.viewmodel.HomeViewModel
 
@@ -39,6 +40,7 @@ fun NavGraph(
     var testResults by remember { mutableStateOf<List<TestResult>>(emptyList()) }
 
     val hazeState = remember { HazeState() }
+    val lastCourseId by container.preferencesDataStore.lastCourseId.collectAsState(initial = null)
 
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
@@ -65,9 +67,52 @@ fun NavGraph(
                     viewModel = homeViewModel,
                     deckTransferRepository = container.deckTransferRepository,
                     onNavigateToStudy = { navController.navigate(Screen.SrsReview.createRoute(HomeViewModel.ALL_DECKS)) },
-                    onNavigateToImport = { navController.navigate(Screen.Import.route) },
-                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                    onNavigateToDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) }
+                    onNavigateToImport = { navController.navigateToTab(Screen.Library.route) },
+                    onNavigateToSettings = { navController.navigateToTab(Screen.Settings.route) },
+                    onNavigateToDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
+                    unitRepository = container.unitRepository,
+                    lastCourseId = lastCourseId,
+                    onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) },
+                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("empty_state")) }
+                )
+            }
+
+            composable(
+                Screen.Library.route,
+                enterTransition = { EnterTransition.None },
+                exitTransition = { ExitTransition.None },
+                popEnterTransition = { EnterTransition.None },
+                popExitTransition = { ExitTransition.None }
+            ) {
+                val homeState by homeViewModel.uiState.collectAsState()
+                LibraryScreen(
+                    deckTransferRepository = container.deckTransferRepository,
+                    myDecks = homeState.decks,
+                    onOpenDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
+                    onImportFile = { navController.navigate(Screen.Import.route) },
+                    onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
+                    onBrowseOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) },
+                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("library")) }
+                )
+            }
+
+            composable(
+                Screen.PlacementTest.route,
+                arguments = listOf(navArgument(Screen.PlacementTest.ARG_FROM) {
+                    type = NavType.StringType
+                    defaultValue = "unknown"
+                })
+            ) { entry ->
+                PlacementTestScreen(
+                    deckTransferRepository = container.deckTransferRepository,
+                    entryPoint = entry.arguments?.getString(Screen.PlacementTest.ARG_FROM) ?: "unknown",
+                    onBack = { navController.popBackStack() },
+                    onCourseAdded = { courseId ->
+                        navController.navigate(Screen.Deck.createRoute(courseId)) {
+                            popUpTo(Screen.PlacementTest.route) { inclusive = true }
+                        }
+                    },
+                    onChooseOtherLevel = { navController.navigateToTab(Screen.Library.route) }
                 )
             }
 
@@ -91,7 +136,6 @@ fun NavGraph(
                 SettingsScreen(
                     viewModel = homeViewModel,
                     onBackClick = { navController.popBackStack() },
-                    onImportClick = { navController.navigate(Screen.Import.route) },
                     onNavigateToDeleted = { navController.navigate(Screen.RecentlyDeleted.route) }
                 )
             }
@@ -295,6 +339,10 @@ fun NavGraph(
                 val deckId = backStackEntry.arguments?.read { getStringOrNull(Screen.UnitFlow.ARG_DECK) } ?: return@composable
                 val idx = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitFlow.ARG_UNIT) } ?: return@composable
                 val ttsState by homeViewModel.uiState.collectAsState()
+                // Запоминаем курс — по нему главный экран показывает «Продолжить».
+                LaunchedEffect(deckId) {
+                    container.preferencesDataStore.setLastCourseId(container.unitRepository.courseIdOf(deckId))
+                }
                 UnitFlowScreen(
                     deckId = deckId,
                     unitIndex = idx,
@@ -334,20 +382,24 @@ fun NavGraph(
                 val correct = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitResult.ARG_CORRECT) } ?: 0
                 val total = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitResult.ARG_TOTAL) } ?: 0
                 val xpEarned = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitResult.ARG_XP) } ?: 0
-                val units by container.unitRepository.getUnits(deckId)
-                    .collectAsState(initial = null)
+                val nextUnit by produceState<NextUnit?>(initialValue = null, deckId, unitIndex) {
+                    value = container.unitRepository.findNextUnit(deckId, unitIndex)
+                }
                 UnitResultScreen(
                     unitIndex = unitIndex,
                     correctAnswers = correct,
                     totalAnswers = total,
                     xpEarned = xpEarned,
-                    hasNextUnit = units?.let { it.size > unitIndex + 1 } ?: false,
+                    hasNextUnit = nextUnit != null,
+                    nextSectionName = nextUnit?.sectionName,
                     onBackToUnits = {
                         navController.popBackStack(Screen.Deck.route, inclusive = false)
                     },
                     onNextUnit = {
-                        navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex + 1)) {
-                            popUpTo(Screen.UnitResult.route) { inclusive = true }
+                        nextUnit?.let { next ->
+                            navController.navigate(Screen.UnitFlow.createRoute(next.deckId, next.unitIndex)) {
+                                popUpTo(Screen.UnitResult.route) { inclusive = true }
+                            }
                         }
                     }
                 )
@@ -383,28 +435,7 @@ fun NavGraph(
                         navController.popBackStack()
                     },
                     onBackClick = { navController.popBackStack() },
-                    onBrowseAnkiWeb = { navController.navigate(Screen.BrowseSource.route) }
-                )
-            }
-
-            // ── Выбор источника колод ─────────────────────────────────────
-            composable(
-                Screen.BrowseSource.route,
-                enterTransition = { SideModalTransitions.enter() },
-                exitTransition = { UnderlyingScreenTransitions.exit() },
-                popEnterTransition = { UnderlyingScreenTransitions.popEnter() },
-                popExitTransition = { SideModalTransitions.popExit() }
-            ) {
-                BrowseSourceScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onSelectAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
-                    onSelectOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) },
-                    deckTransferRepository = container.deckTransferRepository,
-                    onBuiltInDeckImported = { courseId ->
-                        navController.navigate(Screen.Deck.createRoute(courseId)) {
-                            popUpTo(Screen.BrowseSource.route) { inclusive = true }
-                        }
-                    }
+                    onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) }
                 )
             }
 
@@ -435,7 +466,7 @@ fun NavGraph(
                     viewModel = homeViewModel,
                     onCardsImported = { cards ->
                         homeViewModel.addCards(cards)
-                        navController.popBackStack(Screen.BrowseSource.route, inclusive = true)
+                        navController.popBackStack(Screen.Library.route, inclusive = false)
                     },
                     onBackClick = { navController.popBackStack() }
                 )
