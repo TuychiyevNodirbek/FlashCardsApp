@@ -197,6 +197,13 @@ fun HomeScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = FdPrimary)
                 }
+            } else if (uiState.decks.isEmpty() && deckTransferRepository != null) {
+                CourseStartState(
+                    deckTransferRepository = deckTransferRepository,
+                    onCourseAdded = onNavigateToDeck,
+                    onCreateDeck = { showAddDeckSheet = true },
+                    onImport = onNavigateToImport
+                )
             } else if (filteredDecks.isEmpty()) {
                 EmptyHomeState(
                     onCreateDeck = { showAddDeckSheet = true },

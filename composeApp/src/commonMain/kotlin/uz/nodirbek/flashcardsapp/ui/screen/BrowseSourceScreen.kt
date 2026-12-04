@@ -18,8 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.selection.selectable
 import kotlinx.coroutines.launch
-import uz.nodirbek.flashcardsapp.analytics.Analytics
-import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDeck
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDecks
 import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
@@ -89,13 +87,7 @@ fun BrowseSourceScreen(
                     isImporting = true
                     importError = null
                     try {
-                        val file = BuiltInDecks.load(deck, lang)
-                        val courseId = deckTransferRepository.importDeck(file)
-                        Analytics.log(
-                            AnalyticsEvents.DECK_IMPORTED,
-                            "source" to "builtin_${deck.id}_${lang.code}",
-                            "cards" to deck.wordCount
-                        )
+                        val courseId = BuiltInDecks.import(deckTransferRepository, deck, lang, entryPoint = "browse")
                         pendingDeck = null
                         onBuiltInDeckImported(courseId)
                     } catch (e: Exception) {
