@@ -35,6 +35,7 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
         private val ONBOARDING_SEEN_KEY = booleanPreferencesKey("onboarding_seen")
         private val UNLOCKED_ACHIEVEMENTS_KEY = stringSetPreferencesKey("unlocked_achievements")
         private val LAST_COURSE_KEY = stringPreferencesKey("last_course_id") // курс последнего открытого юнита
+        private val QUEST_STATE_KEY = stringPreferencesKey("daily_quest_state") // «дата|юниты|слова|идеальные|бонус»
     }
 
     val streak: Flow<Int> = dataStore.data.map { it[STREAK_KEY] ?: 0 }
@@ -52,6 +53,12 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
     val onboardingSeen: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_SEEN_KEY] ?: false }
     val unlockedAchievements: Flow<Set<String>> = dataStore.data.map { it[UNLOCKED_ACHIEVEMENTS_KEY] ?: emptySet() }
     val lastCourseId: Flow<String?> = dataStore.data.map { it[LAST_COURSE_KEY] }
+    val questState: Flow<String?> = dataStore.data.map { it[QUEST_STATE_KEY] }
+
+    /** Атомарно читает и перезаписывает состояние ежедневных заданий. */
+    suspend fun updateQuestState(transform: (String?) -> String) {
+        dataStore.edit { it[QUEST_STATE_KEY] = transform(it[QUEST_STATE_KEY]) }
+    }
 
     suspend fun setStreak(value: Int) {
         dataStore.edit { it[STREAK_KEY] = value }

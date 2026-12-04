@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             App(
                 container = container,
-                startDestination = if (navigateToStudy) Screen.SrsReview.createRoute("default") else null
+                startDestination = if (navigateToStudy) Screen.SrsReview.createRoute("all") else null
             )
         }
     }

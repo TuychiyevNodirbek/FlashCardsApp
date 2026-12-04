@@ -75,7 +75,8 @@ fun HomeScreen(
     unitRepository: UnitRepository? = null,
     lastCourseId: String? = null,
     onOpenUnit: (deckId: String, unitIndex: Int) -> Unit = { _, _ -> },
-    onPlacementTest: () -> Unit = {}
+    onPlacementTest: () -> Unit = {},
+    dailyQuests: uz.nodirbek.flashcardsapp.data.quests.DailyQuests? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var searchOpen by remember { mutableStateOf(false) }
@@ -228,6 +229,9 @@ fun HomeScreen(
                         unitRepository = unitRepository,
                         onOpenUnit = onOpenUnit
                     )
+                }
+                if (dailyQuests != null && searchQuery.isBlank()) {
+                    uz.nodirbek.flashcardsapp.ui.components.DailyQuestsCard(dailyQuests)
                 }
                 TopBannerCarousel(
                     banners = homeBanners(
