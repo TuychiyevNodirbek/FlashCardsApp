@@ -221,31 +221,39 @@ fun HomeScreen(
                     onImport = onNavigateToImport
                 )
             } else {
-                // Цель дня + повторение
-                val reviewedToday = remember(uiState.allStats, today) {
-                    uiState.allStats.firstOrNull { it.date == today }?.reviewCount ?: 0
-                }
-                if (unitRepository != null && searchQuery.isBlank()) {
-                    ContinueCourseCard(
-                        courses = uiState.decks,
-                        lastCourseId = lastCourseId,
-                        unitRepository = unitRepository,
-                        onOpenUnit = onOpenUnit
-                    )
-                }
-                if (dailyQuests != null && searchQuery.isBlank()) {
-                    uz.nodirbek.flashcardsapp.ui.components.DailyQuestsCard(dailyQuests)
-                }
-                TopBannerCarousel(
-                    banners = homeBanners(
-                        uiState = uiState,
-                        reviewedToday = reviewedToday,
-                        deckCount = uiState.decks.size,
-                        onStartReview = onNavigateToStudy,
-                        onOpenImport = onNavigateToImport
-                    )
-                )
-                LazyColumn(Modifier.fillMaxSize()) {
+                // Всё прокручивается одним списком: сверху «Продолжить» и задания, ниже колоды.
+                // Нижний отступ — чтобы кнопка «+» и нижнее меню не закрывали последние колоды.
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = 4.dp, bottom = 160.dp)
+                ) {
+                    if (searchQuery.isBlank()) {
+                        if (unitRepository != null) {
+                            item(key = "continue") {
+                                ContinueCourseCard(
+                                    courses = uiState.decks,
+                                    lastCourseId = lastCourseId,
+                                    unitRepository = unitRepository,
+                                    onOpenUnit = onOpenUnit
+                                )
+                            }
+                        }
+                        if (dailyQuests != null) {
+                            item(key = "quests") {
+                                uz.nodirbek.flashcardsapp.ui.components.DailyQuestsCard(dailyQuests)
+                            }
+                        }
+                        item(key = "decks_title") {
+                            Text(
+                                "Мои колоды",
+                                fontFamily = OutfitFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 18.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
+                            )
+                        }
+                    }
                     fun renderDeck(deck: DeckWithStats, depth: Int) {
                         item(key = deck.deck.id) {
                             val isExpanded = deck.deck.id in expandedDecks.value
@@ -691,41 +699,26 @@ private fun DeckRow(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)
                 .combinedClickable(onClick = onRowClick, onLongClick = onLongClick)
-                .padding(start = indentDp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+                .padding(start = indentDp, end = 6.dp, top = 10.dp, bottom = 10.dp)
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Color indicator
-            Box(
-                Modifier
-                    .width(4.dp)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(indicatorColor)
-            )
-            Spacer(Modifier.width(10.dp))
-            // Expand/collapse if has children
-            if (deck.children.isNotEmpty()) {
+            // Значок колоды: первая буква на её цвете (у частей — маленькая точка).
+            if (depth == 0) {
                 Box(
-                    Modifier
-                        .size(24.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(6.dp))
-                        .clickable(onClick = onExpandClick),
+                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(indicatorColor.copy(alpha = 0.18f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        Icons.Default.KeyboardArrowRight,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(14.dp)
-                            .rotate(if (isExpanded) 90f else 0f),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(
+                        deck.deck.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "•",
+                        fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+                        color = indicatorColor
                     )
                 }
             } else {
-                Spacer(Modifier.size(24.dp))
+                Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(indicatorColor))
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             // Deck info
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -739,28 +732,52 @@ private fun DeckRow(
                         maxLines = 1
                     )
                 }
+                // Одна строка статуса вместо значков: сколько слов, новых и на повторение.
                 Text(
-                    "${deck.totalCards} карт",
+                    buildAnnotatedString {
+                        append("${deck.totalCards} ${plural(deck.totalCards, "слово", "слова", "слов")}")
+                        if (deck.dueCards > 0) {
+                            append(" · ")
+                            withStyle(SpanStyle(color = FdOrangeDark, fontWeight = FontWeight.SemiBold)) {
+                                append("${deck.dueCards} повторить")
+                            }
+                        }
+                        if (deck.newCards > 0) {
+                            append(" · ")
+                            withStyle(SpanStyle(color = FdPrimary, fontWeight = FontWeight.SemiBold)) {
+                                append("${deck.newCards} ${plural(deck.newCards, "новое", "новых", "новых")}")
+                            }
+                        }
+                        if (deck.totalCards > 0 && deck.dueCards == 0 && deck.newCards == 0) {
+                            append(" · ")
+                            withStyle(SpanStyle(color = FdGreen, fontWeight = FontWeight.SemiBold)) { append("✓ на сегодня всё") }
+                        }
+                    },
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
-            // Status chips: new (blue) + review (orange) or checkmark
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (deck.newCards == 0 && deck.dueCards == 0) {
-                    Text("✓", fontSize = 16.sp, color = FdGreen, fontWeight = FontWeight.Bold)
-                } else {
-                    if (deck.newCards > 0) {
-                        CountChip(label = "🆕 ${deck.newCards}", bgColor = FdPrimary.copy(alpha = 0.12f), textColor = FdPrimary)
-                    }
-                    if (deck.dueCards > 0) {
-                        CountChip(label = "🔄 ${deck.dueCards}", bgColor = FdOrangeLight, textColor = FdOrangeDark)
-                    }
+            // Части курса раскрываются стрелкой справа — крупная зона нажатия 48dp.
+            if (deck.children.isNotEmpty()) {
+                IconButton(onClick = onExpandClick) {
+                    Icon(
+                        Icons.Default.KeyboardArrowRight,
+                        contentDescription = if (isExpanded) "Свернуть части" else "Показать части",
+                        modifier = Modifier.rotate(if (isExpanded) 90f else 0f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+            } else {
+                Spacer(Modifier.width(8.dp))
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+            thickness = 0.5.dp,
+            modifier = Modifier.padding(start = indentDp + if (depth == 0) 52.dp else 22.dp)
+        )
     }
     } // SwipeToDismissBox
 }
