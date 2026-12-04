@@ -40,6 +40,7 @@ fun NavGraph(
     var testResults by remember { mutableStateOf<List<TestResult>>(emptyList()) }
 
     val hazeState = remember { HazeState() }
+    val lastCourseId by container.preferencesDataStore.lastCourseId.collectAsState(initial = null)
 
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
@@ -68,7 +69,10 @@ fun NavGraph(
                     onNavigateToStudy = { navController.navigate(Screen.SrsReview.createRoute(HomeViewModel.ALL_DECKS)) },
                     onNavigateToImport = { navController.navigate(Screen.Import.route) },
                     onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                    onNavigateToDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) }
+                    onNavigateToDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
+                    unitRepository = container.unitRepository,
+                    lastCourseId = lastCourseId,
+                    onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) }
                 )
             }
 
@@ -296,6 +300,10 @@ fun NavGraph(
                 val deckId = backStackEntry.arguments?.read { getStringOrNull(Screen.UnitFlow.ARG_DECK) } ?: return@composable
                 val idx = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitFlow.ARG_UNIT) } ?: return@composable
                 val ttsState by homeViewModel.uiState.collectAsState()
+                // Запоминаем курс — по нему главный экран показывает «Продолжить».
+                LaunchedEffect(deckId) {
+                    container.preferencesDataStore.setLastCourseId(container.unitRepository.courseIdOf(deckId))
+                }
                 UnitFlowScreen(
                     deckId = deckId,
                     unitIndex = idx,

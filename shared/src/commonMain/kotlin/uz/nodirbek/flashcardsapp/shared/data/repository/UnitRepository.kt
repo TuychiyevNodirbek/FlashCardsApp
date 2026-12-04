@@ -121,6 +121,22 @@ class UnitRepository(
         return null
     }
 
+    /** Курс, к которому относится колода: родитель для части, сама колода для курса. */
+    suspend fun courseIdOf(deckId: String): String =
+        deckDao.getDeckById(deckId)?.parentId ?: deckId
+
+    /**
+     * Текущий юнит курса — первый непройденный и открытый по порядку пути.
+     * null — в курсе нет слов или он пройден целиком.
+     */
+    suspend fun currentUnit(courseId: String): NextUnit? {
+        for (section in getPath(courseId).first()) {
+            val unit = section.units.firstOrNull { !it.completed && !it.locked } ?: continue
+            return NextUnit(section.deck.id, unit.index, section.deck.name.takeIf { section.deck.id != courseId })
+        }
+        return null
+    }
+
     /**
      * Удаляет юнит вместе с его карточками (soft-delete — восстанавливается
      * из «Недавно удалённых»).

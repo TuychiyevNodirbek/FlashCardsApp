@@ -34,6 +34,7 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
         private val TTS_SPEED_KEY = floatPreferencesKey("tts_speed")
         private val ONBOARDING_SEEN_KEY = booleanPreferencesKey("onboarding_seen")
         private val UNLOCKED_ACHIEVEMENTS_KEY = stringSetPreferencesKey("unlocked_achievements")
+        private val LAST_COURSE_KEY = stringPreferencesKey("last_course_id") // курс последнего открытого юнита
     }
 
     val streak: Flow<Int> = dataStore.data.map { it[STREAK_KEY] ?: 0 }
@@ -50,6 +51,7 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
     val ttsSpeed: Flow<Float> = dataStore.data.map { it[TTS_SPEED_KEY] ?: 1f }
     val onboardingSeen: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_SEEN_KEY] ?: false }
     val unlockedAchievements: Flow<Set<String>> = dataStore.data.map { it[UNLOCKED_ACHIEVEMENTS_KEY] ?: emptySet() }
+    val lastCourseId: Flow<String?> = dataStore.data.map { it[LAST_COURSE_KEY] }
 
     suspend fun setStreak(value: Int) {
         dataStore.edit { it[STREAK_KEY] = value }
@@ -115,6 +117,10 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setOnboardingSeen() {
         dataStore.edit { it[ONBOARDING_SEEN_KEY] = true }
+    }
+
+    suspend fun setLastCourseId(value: String) {
+        dataStore.edit { it[LAST_COURSE_KEY] = value }
     }
 
     suspend fun unlockAchievement(id: String) {
