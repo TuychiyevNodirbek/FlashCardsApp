@@ -71,7 +71,8 @@ fun SettingsScreen(
 
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.notebookBackground(),
+        containerColor = Color.Transparent,
         topBar = {
             UnifiedAppBar(
                 title = "Настройки",
@@ -95,7 +96,7 @@ fun SettingsScreen(
                         val sel = uiState.theme == value
                         Box(
                             Modifier.weight(1f)
-                                .background(if (sel) FdPrimary else Color.Transparent)
+                                .background(if (sel) MaterialTheme.colorScheme.primary else Color.Transparent)
                                 .clickable { viewModel.setTheme(value) }
                                 .padding(vertical = 11.dp),
                             contentAlignment = Alignment.Center
@@ -103,7 +104,31 @@ fun SettingsScreen(
                             Text(
                                 label,
                                 fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                                color = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                if (isDynamicColorSupported) {
+                    Spacer(Modifier.height(10.dp))
+                    SettingsGroup {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Цвета из обоев", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Material You: палитра под ваши обои", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                            }
+                            Switch(
+                                checked = uiState.dynamicColor,
+                                onCheckedChange = { viewModel.setDynamicColor(it) },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedThumbColor = Color.White,
+                                    uncheckedTrackColor = MaterialTheme.colorScheme.outline
+                                )
                             )
                         }
                     }
@@ -309,7 +334,7 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(24.dp))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("FlashDeck v2.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
+                    Text("FlashCards App v2.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
             }
         }

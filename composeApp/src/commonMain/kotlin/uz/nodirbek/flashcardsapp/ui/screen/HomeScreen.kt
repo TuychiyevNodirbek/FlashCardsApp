@@ -119,7 +119,8 @@ fun HomeScreen(
 
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.notebookBackground(),
+        containerColor = Color.Transparent,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDeckSheet = true },
@@ -146,7 +147,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "FlashDeck",
+                            "FlashCards App",
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Black,
                             fontSize = 22.sp,

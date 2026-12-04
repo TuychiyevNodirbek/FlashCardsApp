@@ -45,7 +45,8 @@ fun RecentlyDeletedScreen(
     var confirmDeleteAll by remember { mutableStateOf(false) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.notebookBackground(),
+        containerColor = Color.Transparent,
         topBar = {
             UnifiedAppBar(
                 title = "Недавно удалённые",

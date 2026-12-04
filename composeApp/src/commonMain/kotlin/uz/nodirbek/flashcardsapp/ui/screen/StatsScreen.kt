@@ -97,7 +97,8 @@ fun StatsScreen(viewModel: HomeViewModel) {
     val (last7Retention, prev7Retention, last7Reviewed) = retentionData
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.notebookBackground(),
+        containerColor = Color.Transparent,
         topBar = {
             Surface(color = MaterialTheme.colorScheme.surface) {
                 Column {

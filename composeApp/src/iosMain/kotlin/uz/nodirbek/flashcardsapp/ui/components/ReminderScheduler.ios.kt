@@ -19,7 +19,7 @@ actual class ReminderScheduler {
 
         val content = UNMutableNotificationContent().apply {
             setTitle("Пора повторить слова")
-            setBody("Загляни во FlashDeck, чтобы не потерять серию")
+            setBody("Загляни в FlashCards App, чтобы не потерять серию")
         }
 
         val dateComponents = NSDateComponents().apply {

@@ -2,18 +2,18 @@ package uz.nodirbek.flashcardsapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ── FlashDeck v2 palette (exact from design) ────────────────────────
+// ── "Paper" palette: warm cream paper + terracotta accent ────────────────────────
 // Light mode
-val FdBackground   = Color(0xFFF0F0F8)
-val FdSurface      = Color(0xFFFFFFFF)
-val FdSurface2     = Color(0xFFF4F4FB)
-val FdText         = Color(0xFF14142B)
-val FdTextSub      = Color(0xFF6B6B80)
-val FdBorder       = Color(0xFFE0E0EA)
+val FdBackground   = Color(0xFFFAF7F2)
+val FdSurface      = Color(0xFFFFFDF9)
+val FdSurface2     = Color(0xFFF3EEE6)
+val FdText         = Color(0xFF2B2620)
+val FdTextSub      = Color(0xFF7A7064)
+val FdBorder       = Color(0xFFE6DED2)
 
-val FdPrimary      = Color(0xFF4255FF)
-val FdPrimaryDark  = Color(0xFF2A3FCC)
-val FdPrimaryLight = Color(0xFFEEF0FF)
+val FdPrimary      = Color(0xFFC2562E)
+val FdPrimaryDark  = Color(0xFF9E4322)
+val FdPrimaryLight = Color(0xFFFBEDE6)
 
 val FdGreen        = Color(0xFF23B26D)
 val FdGreenDark    = Color(0xFF1A8A52)
@@ -31,13 +31,13 @@ val FdPurple       = Color(0xFF8F6CF6)
 val FdPurpleDark   = Color(0xFF6A4FCC)
 
 // Dark mode (updated for contrast 4.5:1+)
-val FdDarkBackground  = Color(0xFF0F0F14)
-val FdDarkSurface     = Color(0xFF1A1815)  // Updated from #1A1A22
-val FdDarkSurface2    = Color(0xFF222219)  // Updated to match new surface
+val FdDarkBackground  = Color(0xFF1C1A17)
+val FdDarkSurface     = Color(0xFF262320)  // Updated from #1A1A22
+val FdDarkSurface2    = Color(0xFF2F2B27)  // Updated to match new surface
 val FdDarkText        = Color(0xFFEAE6DF)  // Updated from #EEEEEF8 (spec: #EAE6DF)
-val FdDarkTextSub     = Color(0xFF9A9893)  // Updated for better contrast
-val FdDarkBorder      = Color(0xFF302D25)  // Updated from #2A2A36 (spec: #302D25)
-val FdDarkPrimary     = Color(0xFF7B8AFF)  // Updated for better visibility
+val FdDarkTextSub     = Color(0xFFA39C92)  // Updated for better contrast
+val FdDarkBorder      = Color(0xFF3A352F)  // Updated from #2A2A36 (spec: #302D25)
+val FdDarkPrimary     = Color(0xFFF08A5D)  // Updated for better visibility
 
 // Legacy aliases kept for old code that references them
 val Accent500 = FdPrimary

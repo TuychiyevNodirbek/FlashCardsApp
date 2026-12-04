@@ -21,4 +21,8 @@ class FirebaseAnalyticsBackend(context: Context) : AnalyticsBackend {
         }
         firebase.logEvent(name, bundle)
     }
+
+    override fun setUserProperty(name: String, value: String?) {
+        firebase.setUserProperty(name, value?.take(36))
+    }
 }

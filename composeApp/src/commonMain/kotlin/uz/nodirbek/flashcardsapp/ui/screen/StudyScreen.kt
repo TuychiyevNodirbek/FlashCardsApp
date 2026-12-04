@@ -36,10 +36,17 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
 import uz.nodirbek.flashcardsapp.shared.model.Achievement
 import uz.nodirbek.flashcardsapp.shared.model.Card
 import uz.nodirbek.flashcardsapp.tts.rememberTtsManager
 import uz.nodirbek.flashcardsapp.ui.components.HtmlText
+import uz.nodirbek.flashcardsapp.ui.components.rememberNotificationPermissionState
+import uz.nodirbek.flashcardsapp.ui.components.rememberReminderScheduler
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import uz.nodirbek.flashcardsapp.ui.components.PressButton
 import uz.nodirbek.flashcardsapp.ui.theme.*
 import uz.nodirbek.flashcardsapp.ui.viewmodel.HomeViewModel
@@ -111,6 +118,9 @@ fun StudyScreen(
     val isDarkTheme = LocalIsDarkTheme.current
     val uiState by viewModel.uiState.collectAsState()
     val ttsManager = rememberTtsManager()
+    val notificationPermission = rememberNotificationPermissionState()
+    val reminderScheduler = rememberReminderScheduler()
+    val reminderScope = rememberCoroutineScope()
     DisposableEffect(Unit) { onDispose { ttsManager.shutdown() } }
 
     // Overlay state
@@ -146,6 +156,40 @@ fun StudyScreen(
         mutableStateListOf(*allDueCards.take(SESSION_SIZE).toTypedArray())
     }
     val remainingAfterSession = (allDueCards.size - SESSION_SIZE).coerceAtLeast(0)
+
+    // ── Аналитика сессии: start / abandoned (complete логирует ViewModel) ──
+    var sessionActive by remember { mutableStateOf(false) }
+    var answeredInSession by remember { mutableIntStateOf(0) }
+    var sessionStartedAtMs by remember { mutableStateOf(0L) }
+    val hasCards = sessionCards.isNotEmpty()
+    LaunchedEffect(sessionStart, hasCards) {
+        if (hasCards && !sessionActive) {
+            sessionActive = true
+            answeredInSession = 0
+            sessionStartedAtMs = Clock.System.now().toEpochMilliseconds()
+            Analytics.log(
+                AnalyticsEvents.SESSION_START,
+                "mode" to "review",
+                "due_count" to allDueCards.size,
+                "session_size" to sessionCards.size
+            )
+        }
+    }
+    val active by rememberUpdatedState(sessionActive)
+    val answered by rememberUpdatedState(answeredInSession)
+    val startedAt by rememberUpdatedState(sessionStartedAtMs)
+    DisposableEffect(Unit) {
+        onDispose {
+            if (active) {
+                Analytics.log(
+                    AnalyticsEvents.SESSION_ABANDONED,
+                    "mode" to "review",
+                    "cards_answered" to answered,
+                    "elapsed_sec" to ((Clock.System.now().toEpochMilliseconds() - startedAt) / 1000).toInt()
+                )
+            }
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         if (forgottenForPractice != null) {
@@ -184,10 +228,22 @@ fun StudyScreen(
                 studyQueue = studyQueue,
                 streak = uiState.streak,
                 remainingDue = remainingAfterSession,
-                onRateCard = { cardId, quality -> viewModel.rateCard(cardId, quality) },
+                onRateCard = { cardId, quality ->
+                    answeredInSession++
+                    viewModel.rateCard(cardId, quality)
+                },
                 onBack = onBackClick,
                 onDone = { count, accuracy, xp ->
+                    sessionActive = false
                     viewModel.onSessionCompleted(count, accuracy)
+                    // Разрешение на уведомления просим после первой успешной сессии, а не на старте.
+                    reminderScope.launch {
+                        val hour = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+                        viewModel.enableReminderAfterFirstSession(hour)?.let { time ->
+                            reminderScheduler.scheduleReminder(time)
+                            if (!notificationPermission.granted) notificationPermission.request()
+                        }
+                    }
                     onSessionDone(count, accuracy, xp)
                 },
                 onContinue = { sessionStart++ },

@@ -47,6 +47,7 @@ data class HomeUiState(
     val last7DaysStats: List<DailyStats> = emptyList(),
     val allStats: List<DailyStats> = emptyList(),
     val theme: String = "system",
+    val dynamicColor: Boolean = false,
     val dailyGoal: Int = 20,
     val reminderEnabled: Boolean = false,
     val reminderTime: String = "09:00",

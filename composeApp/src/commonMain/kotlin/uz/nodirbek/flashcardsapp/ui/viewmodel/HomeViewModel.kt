@@ -56,8 +56,14 @@ class HomeViewModel(
     private val _achievementEvent = MutableSharedFlow<Achievement>(replay = 0)
     val achievementEvent: SharedFlow<Achievement> = _achievementEvent.asSharedFlow()
 
+    /** Дата последнего занятия до текущего дня — для «лёгкого возвращения» после перерыва. */
+    private var lastActiveDate: String? = null
+
     init {
         loadData()
+        viewModelScope.launch {
+            preferencesDataStore.lastActiveDate.collect { lastActiveDate = it }
+        }
     }
 
     private fun loadData() {
@@ -87,6 +93,7 @@ class HomeViewModel(
         viewModelScope.launch { statsRepository.getLast7Days().collect { stats -> _uiState.update { it.copy(last7DaysStats = stats) } } }
         viewModelScope.launch { statsRepository.getAllStats().collect { stats -> _uiState.update { it.copy(allStats = stats) } } }
         viewModelScope.launch { preferencesDataStore.theme.collect { t -> _uiState.update { it.copy(theme = t) } } }
+        viewModelScope.launch { preferencesDataStore.dynamicColor.collect { d -> _uiState.update { it.copy(dynamicColor = d) } } }
         viewModelScope.launch { preferencesDataStore.dailyGoal.collect { g -> _uiState.update { it.copy(dailyGoal = g) } } }
         viewModelScope.launch { preferencesDataStore.reminderEnabled.collect { e -> _uiState.update { it.copy(reminderEnabled = e) } } }
         viewModelScope.launch { preferencesDataStore.reminderTime.collect { t -> _uiState.update { it.copy(reminderTime = t) } } }
@@ -430,10 +437,24 @@ class HomeViewModel(
             it.dueDate <= today
         }
         val newCards = due.filter { it.isNew() }.take(state.dailyNewLimit)
+        val reviewLimit = if (isReturningAfterBreak(today)) {
+            minOf(state.dailyReviewLimit, RETURN_REVIEW_CAP)
+        } else state.dailyReviewLimit
         val reviewCards = due.filter { !it.isNew() }
             .sortedBy { it.dueDate }  // most overdue first
-            .take(state.dailyReviewLimit)
+            .take(reviewLimit)
         return newCards + reviewCards
+    }
+
+    /**
+     * «Лёгкое возвращение»: после перерыва ≥ [RETURN_BREAK_DAYS] дней первая сессия ограничена
+     * [RETURN_REVIEW_CAP] повторениями, чтобы гора накопленного долга не отпугнула.
+     * Остальное FSRS подтянет в следующие дни.
+     */
+    private fun isReturningAfterBreak(today: String): Boolean {
+        val last = lastActiveDate ?: return false
+        if (last == today) return false
+        return RateCardUseCase.addDays(last, RETURN_BREAK_DAYS) <= today
     }
 
     /** Total due count for a deck (used to show remaining cards after a session). */
@@ -453,10 +474,16 @@ class HomeViewModel(
     companion object {
         /** Псевдо-id: повторение по всем колодам сразу. */
         const val ALL_DECKS = "all"
+        const val RETURN_BREAK_DAYS = 3
+        const val RETURN_REVIEW_CAP = 20
     }
 
     fun setTheme(value: String) {
         viewModelScope.launch { preferencesDataStore.setTheme(value) }
+    }
+
+    fun setDynamicColor(value: Boolean) {
+        viewModelScope.launch { preferencesDataStore.setDynamicColor(value) }
     }
 
     fun setDailyGoal(value: Int) {
@@ -465,6 +492,20 @@ class HomeViewModel(
 
     fun setReminderEnabled(value: Boolean) {
         viewModelScope.launch { preferencesDataStore.setReminderEnabled(value) }
+    }
+
+    /**
+     * После первой завершённой сессии один раз включает напоминание на текущий час
+     * (человек уже занимается в это время). Возвращает время напоминания, если включили.
+     */
+    suspend fun enableReminderAfterFirstSession(currentHour: Int): String? {
+        if (preferencesDataStore.reminderPrompted.first()) return null
+        preferencesDataStore.setReminderPrompted()
+        if (preferencesDataStore.reminderEnabled.first()) return null
+        val time = "${currentHour.toString().padStart(2, '0')}:00"
+        preferencesDataStore.setReminderTime(time)
+        preferencesDataStore.setReminderEnabled(true)
+        return time
     }
 
     fun setReminderTime(value: String) {

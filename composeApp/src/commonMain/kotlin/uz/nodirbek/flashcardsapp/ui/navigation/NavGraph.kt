@@ -110,7 +110,7 @@ fun NavGraph(
             ) { entry ->
                 PlacementTestScreen(
                     deckTransferRepository = container.deckTransferRepository,
-                    entryPoint = entry.arguments?.getString(Screen.PlacementTest.ARG_FROM) ?: "unknown",
+                    entryPoint = entry.arguments?.read { getStringOrNull(Screen.PlacementTest.ARG_FROM) } ?: "unknown",
                     onBack = { navController.popBackStack() },
                     onCourseAdded = { courseId ->
                         navController.navigate(Screen.Deck.createRoute(courseId)) {

@@ -3,6 +3,9 @@ package uz.nodirbek.flashcardsapp.analytics
 /** Платформенный приёмник событий (Firebase на Android, пока no-op на iOS). */
 fun interface AnalyticsBackend {
     fun logEvent(name: String, params: Map<String, Any>)
+
+    /** Свойство пользователя для разрезов в отчётах (≤ 24 символа в имени, ≤ 36 в значении). */
+    fun setUserProperty(name: String, value: String?) {}
 }
 
 /**
@@ -11,12 +14,22 @@ fun interface AnalyticsBackend {
  * Имена событий/параметров: snake_case, ≤ 40 символов (ограничение Firebase).
  */
 object Analytics {
-    @Volatile
+    @kotlin.concurrent.Volatile
     var backend: AnalyticsBackend = AnalyticsBackend { _, _ -> }
 
     fun log(name: String, vararg params: Pair<String, Any>) {
         runCatching { backend.logEvent(name, params.toMap()) }
     }
+
+    fun setUserProperty(name: String, value: String?) {
+        runCatching { backend.setUserProperty(name, value) }
+    }
+}
+
+object AnalyticsUserProps {
+    const val CEFR_LEVEL = "cefr_level"
+    const val TRANSLATION_LANG = "translation_lang"
+    const val LEARNING_GOAL = "learning_goal"
 }
 
 object AnalyticsEvents {
@@ -30,4 +43,9 @@ object AnalyticsEvents {
     const val ACHIEVEMENT_UNLOCKED = "achievement_unlocked"
     const val PLACEMENT_STARTED = "placement_started"
     const val PLACEMENT_COMPLETE = "placement_complete"
+    const val PLACEMENT_ABANDONED = "placement_abandoned"
+    const val ONBOARDING_STEP = "onboarding_step"
+    const val SESSION_START = "session_start"
+    const val SESSION_ABANDONED = "session_abandoned"
+    const val COURSE_SELECTED = "course_selected"
 }

@@ -41,7 +41,8 @@ fun TestSetupScreen(
     }.distinct().sorted()
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.notebookBackground(),
+        containerColor = Color.Transparent,
         topBar = {
             UnifiedAppBar(
                 title = "Настройки теста",
