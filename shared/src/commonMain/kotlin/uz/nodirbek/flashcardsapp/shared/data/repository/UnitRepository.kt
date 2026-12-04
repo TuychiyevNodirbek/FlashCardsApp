@@ -17,6 +17,13 @@ import uz.nodirbek.flashcardsapp.shared.model.Card
 import uz.nodirbek.flashcardsapp.shared.model.Deck
 import uz.nodirbek.flashcardsapp.shared.model.StudyUnit
 
+/** Куда вести пользователя после юнита. [sectionName] не null, если это другая часть курса. */
+data class NextUnit(
+    val deckId: String,
+    val unitIndex: Int,
+    val sectionName: String?
+)
+
 /** Секция пути: subRow (тема) и её юниты. */
 data class SubRowUnits(
     val deck: Deck,
@@ -93,6 +100,26 @@ class UnitRepository(
             }
             combine(subRowFlows) { rows -> rows.filterNotNull() }
         }
+
+    /**
+     * Следующий юнит на пути курса после ([deckId], [unitIndex]).
+     * Сначала — следующий юнит той же части; если часть закончилась — первый
+     * непройденный юнит следующих частей курса. null — курс пройден до конца.
+     */
+    suspend fun findNextUnit(deckId: String, unitIndex: Int): NextUnit? {
+        val sameSection = getUnits(deckId).first()
+        if (unitIndex + 1 < sameSection.size) return NextUnit(deckId, unitIndex + 1, null)
+
+        val courseId = deckDao.getDeckById(deckId)?.parentId ?: deckId
+        val path = getPath(courseId).first()
+        val position = path.indexOfFirst { it.deck.id == deckId }
+        if (position < 0) return null
+        for (section in path.drop(position + 1)) {
+            val unit = section.units.firstOrNull { !it.completed && !it.locked } ?: continue
+            return NextUnit(section.deck.id, unit.index, section.deck.name)
+        }
+        return null
+    }
 
     /**
      * Удаляет юнит вместе с его карточками (soft-delete — восстанавливается

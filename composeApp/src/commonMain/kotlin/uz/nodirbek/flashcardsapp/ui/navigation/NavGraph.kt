@@ -20,6 +20,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import uz.nodirbek.flashcardsapp.AppContainer
+import uz.nodirbek.flashcardsapp.shared.data.repository.NextUnit
 import uz.nodirbek.flashcardsapp.ui.screen.*
 import uz.nodirbek.flashcardsapp.ui.viewmodel.HomeViewModel
 
@@ -334,20 +335,24 @@ fun NavGraph(
                 val correct = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitResult.ARG_CORRECT) } ?: 0
                 val total = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitResult.ARG_TOTAL) } ?: 0
                 val xpEarned = backStackEntry.arguments?.read { getIntOrNull(Screen.UnitResult.ARG_XP) } ?: 0
-                val units by container.unitRepository.getUnits(deckId)
-                    .collectAsState(initial = null)
+                val nextUnit by produceState<NextUnit?>(initialValue = null, deckId, unitIndex) {
+                    value = container.unitRepository.findNextUnit(deckId, unitIndex)
+                }
                 UnitResultScreen(
                     unitIndex = unitIndex,
                     correctAnswers = correct,
                     totalAnswers = total,
                     xpEarned = xpEarned,
-                    hasNextUnit = units?.let { it.size > unitIndex + 1 } ?: false,
+                    hasNextUnit = nextUnit != null,
+                    nextSectionName = nextUnit?.sectionName,
                     onBackToUnits = {
                         navController.popBackStack(Screen.Deck.route, inclusive = false)
                     },
                     onNextUnit = {
-                        navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex + 1)) {
-                            popUpTo(Screen.UnitResult.route) { inclusive = true }
+                        nextUnit?.let { next ->
+                            navController.navigate(Screen.UnitFlow.createRoute(next.deckId, next.unitIndex)) {
+                                popUpTo(Screen.UnitResult.route) { inclusive = true }
+                            }
                         }
                     }
                 )

@@ -1,5 +1,11 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import androidx.compose.runtime.LaunchedEffect
+
+import androidx.compose.runtime.saveable.rememberSaveable
+
+import androidx.compose.foundation.lazy.rememberLazyListState
+
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -95,7 +101,29 @@ fun DeckPathContent(
 
     val showHeaders = sections.size > 1 || sections.any { it.deck.id != courseDeckId }
 
+    // При первом открытии курса прокручиваем к текущему юниту (первый непройденный
+    // и открытый по порядку пути). При возврате позицию восстанавливает listState.
+    val listState = rememberLazyListState()
+    var didAutoScroll by rememberSaveable(courseDeckId) { mutableStateOf(false) }
+    LaunchedEffect(sections) {
+        if (didAutoScroll) return@LaunchedEffect
+        didAutoScroll = true
+        var itemIndex = if (dueCount > 0) 1 else 0
+        for (section in sections) {
+            if (showHeaders) itemIndex++
+            if (section.units.isEmpty()) { itemIndex++; continue }
+            val current = section.units.indexOfFirst { !it.completed && !it.locked }
+            if (current >= 0) {
+                // Оставляем над юнитом заголовок части/соседний узел, чтобы был контекст.
+                listState.scrollToItem((itemIndex + current - 1).coerceAtLeast(0))
+                return@LaunchedEffect
+            }
+            itemIndex += section.units.size
+        }
+    }
+
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally

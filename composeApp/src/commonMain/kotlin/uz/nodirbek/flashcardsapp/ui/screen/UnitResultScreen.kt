@@ -33,6 +33,8 @@ fun UnitResultScreen(
     totalAnswers: Int,
     xpEarned: Int = 0,
     hasNextUnit: Boolean,
+    /** Название следующей части курса, если следующий юнит — уже в ней. */
+    nextSectionName: String? = null,
     onBackToUnits: () -> Unit,
     onNextUnit: () -> Unit
 ) {
@@ -121,7 +123,7 @@ fun UnitResultScreen(
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Text(
-                        "Следующий юнит →",
+                        if (nextSectionName != null) "Дальше: $nextSectionName →" else "Следующий юнит →",
                         fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                         color = if (isPerfect) FdPrimary else Color.White
                     )
