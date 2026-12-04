@@ -232,3 +232,47 @@ kotlinx-datetime только во внутренних `DatePicker`-компо�
 - Уведомления (`notification/`-пакет, сейчас `AlarmManager`/`WorkManager`-only) → `UNUserNotificationCenter`.
 - Сетевой слой `AnkiWebBrowser` (сейчас `WebView`-скрейпинг) → переход на Ktor Client, т.к. `android.webkit.WebView` не существует на iOS.
 - Реальные шрифтовые файлы (.ttf) для Outfit/Inter — `Type.ios.kt` сейчас использует системный `FontFamily.Default`.
+
+## 9. Firebase: Analytics и Crashlytics на iOS
+
+В репозитории уже лежит всё, что можно подготовить на Windows:
+- `iosApp/iosApp/GoogleService-Info.plist` — конфиг iOS-приложения из Firebase-проекта `flashcards-a08c7` (Bundle ID `uz.nodirbek.flashcardsapp`).
+- `iosApp/iosApp/AppDelegate.swift` — `FirebaseApp.configure()` при старте.
+- `iosApp/iosApp/FirebaseAnalyticsBridge.swift` — реализует Kotlin-интерфейс `AnalyticsBackend` поверх Firebase Analytics: все события из общего кода (`Analytics.log`) уходят в Firebase так же, как на Android.
+- Kotlin: `MainViewControllerWithAnalytics(analytics:)` в `composeApp/src/iosMain/.../MainViewController.kt`.
+
+Шаги на Mac:
+
+1. **Добавить файлы в таргет.** Перетащите в Xcode (группа `iosApp`) `GoogleService-Info.plist`, `AppDelegate.swift`, `FirebaseAnalyticsBridge.swift`. Галочка *Target Membership: iosApp* — обязательно (иначе plist не попадёт в бандл и `configure()` упадёт).
+2. **Подключить Firebase SDK через SPM.** File → Add Package Dependencies… → `https://github.com/firebase/firebase-ios-sdk` → Up to Next Major. Выберите продукты **FirebaseAnalytics** и **FirebaseCrashlytics** для таргета `iosApp`.
+3. **Linker flag.** Target → Build Settings → *Other Linker Flags* → добавить `-ObjC` (требование Firebase).
+4. **AppDelegate.** В `iosAppApp.swift`:
+   ```swift
+   @main
+   struct iosAppApp: App {
+       @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+       var body: some Scene { WindowGroup { ContentView() } }
+   }
+   ```
+5. **Передать аналитику в Kotlin.** В `ContentView.swift` замените вызов `MainViewControllerKt.MainViewController()` на:
+   ```swift
+   MainViewControllerKt.MainViewControllerWithAnalytics(analytics: FirebaseAnalyticsBridge())
+   ```
+6. **Crashlytics: загрузка dSYM** (без неё краши не символизируются). Build Phases → **+** → New Run Script Phase, **последним** шагом:
+   ```bash
+   "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
+   ```
+   Input Files:
+   ```
+   ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+   ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+   ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+   $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+   $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
+   ```
+   И Build Settings → *Debug Information Format* → **DWARF with dSYM File** (для Debug и Release).
+7. **Проверка.**
+   - Analytics: Edit Scheme → Run → Arguments → добавить `-FIRDebugEnabled`, запустить, открыть Firebase Console → Analytics → **DebugView** — должны прийти `onboarding_step`, `session_start` и т. д.
+   - Crashlytics: временно добавьте кнопку с `fatalError("Test crash")`, запустите **без отладчика** (Xcode-отладчик перехватывает краш), нажмите, перезапустите приложение — краш появится в Crashlytics через несколько минут.
+
+**Ограничение:** краши внутри Kotlin-кода Crashlytics покажет как `abort()` без Kotlin-стека. Для читаемых Kotlin-стеков позже можно добавить библиотеку CrashKiOS (Touchlab) — для запуска MVP не обязательно.
