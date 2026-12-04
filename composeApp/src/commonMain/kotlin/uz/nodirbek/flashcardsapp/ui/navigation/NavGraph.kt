@@ -67,12 +67,30 @@ fun NavGraph(
                     viewModel = homeViewModel,
                     deckTransferRepository = container.deckTransferRepository,
                     onNavigateToStudy = { navController.navigate(Screen.SrsReview.createRoute(HomeViewModel.ALL_DECKS)) },
-                    onNavigateToImport = { navController.navigate(Screen.Import.route) },
-                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                    onNavigateToImport = { navController.navigateToTab(Screen.Library.route) },
+                    onNavigateToSettings = { navController.navigateToTab(Screen.Settings.route) },
                     onNavigateToDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
                     unitRepository = container.unitRepository,
                     lastCourseId = lastCourseId,
                     onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) }
+                )
+            }
+
+            composable(
+                Screen.Library.route,
+                enterTransition = { EnterTransition.None },
+                exitTransition = { ExitTransition.None },
+                popEnterTransition = { EnterTransition.None },
+                popExitTransition = { ExitTransition.None }
+            ) {
+                val homeState by homeViewModel.uiState.collectAsState()
+                LibraryScreen(
+                    deckTransferRepository = container.deckTransferRepository,
+                    myDecks = homeState.decks.map { it.deck },
+                    onOpenDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
+                    onImportFile = { navController.navigate(Screen.Import.route) },
+                    onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
+                    onBrowseOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) }
                 )
             }
 
@@ -96,7 +114,6 @@ fun NavGraph(
                 SettingsScreen(
                     viewModel = homeViewModel,
                     onBackClick = { navController.popBackStack() },
-                    onImportClick = { navController.navigate(Screen.Import.route) },
                     onNavigateToDeleted = { navController.navigate(Screen.RecentlyDeleted.route) }
                 )
             }
@@ -396,28 +413,7 @@ fun NavGraph(
                         navController.popBackStack()
                     },
                     onBackClick = { navController.popBackStack() },
-                    onBrowseAnkiWeb = { navController.navigate(Screen.BrowseSource.route) }
-                )
-            }
-
-            // ── Выбор источника колод ─────────────────────────────────────
-            composable(
-                Screen.BrowseSource.route,
-                enterTransition = { SideModalTransitions.enter() },
-                exitTransition = { UnderlyingScreenTransitions.exit() },
-                popEnterTransition = { UnderlyingScreenTransitions.popEnter() },
-                popExitTransition = { SideModalTransitions.popExit() }
-            ) {
-                BrowseSourceScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onSelectAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
-                    onSelectOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) },
-                    deckTransferRepository = container.deckTransferRepository,
-                    onBuiltInDeckImported = { courseId ->
-                        navController.navigate(Screen.Deck.createRoute(courseId)) {
-                            popUpTo(Screen.BrowseSource.route) { inclusive = true }
-                        }
-                    }
+                    onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) }
                 )
             }
 
@@ -448,7 +444,7 @@ fun NavGraph(
                     viewModel = homeViewModel,
                     onCardsImported = { cards ->
                         homeViewModel.addCards(cards)
-                        navController.popBackStack(Screen.BrowseSource.route, inclusive = true)
+                        navController.popBackStack(Screen.Library.route, inclusive = false)
                     },
                     onBackClick = { navController.popBackStack() }
                 )

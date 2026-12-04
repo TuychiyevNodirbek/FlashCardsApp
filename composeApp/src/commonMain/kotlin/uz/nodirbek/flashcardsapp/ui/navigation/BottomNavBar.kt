@@ -40,6 +40,8 @@ import uz.nodirbek.flashcardsapp.composeapp.generated.resources.ic_nav_stats_fil
 import uz.nodirbek.flashcardsapp.composeapp.generated.resources.ic_nav_settings
 import uz.nodirbek.flashcardsapp.composeapp.generated.resources.ic_nav_settings_filled
 import org.jetbrains.compose.resources.DrawableResource
+import uz.nodirbek.flashcardsapp.composeapp.generated.resources.ic_nav_library
+import uz.nodirbek.flashcardsapp.composeapp.generated.resources.ic_nav_library_filled
 
 private data class BottomNavItem(
     val screen: Screen,
@@ -50,6 +52,7 @@ private data class BottomNavItem(
 
 private val items = listOf(
     BottomNavItem(Screen.Home, "Колоды", Res.drawable.ic_nav_home, Res.drawable.ic_nav_home_filled),
+    BottomNavItem(Screen.Library, "Библиотека", Res.drawable.ic_nav_library, Res.drawable.ic_nav_library_filled),
     BottomNavItem(Screen.Stats, "Статистика", Res.drawable.ic_nav_stats, Res.drawable.ic_nav_stats_filled),
     BottomNavItem(Screen.Settings, "Настройки", Res.drawable.ic_nav_settings, Res.drawable.ic_nav_settings_filled)
 )
@@ -133,14 +136,7 @@ fun BottomNavBar(
                         .pointerInput(item.screen.route) {
                             detectTapGestures {
                                 if (currentRoute != item.screen.route) {
-                                    navController.navigate(item.screen.route) {
-                                        popUpTo(navController.graph.startDestinationId) {
-                                            saveState = true
-                                            inclusive = false
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                                    navController.navigateToTab(item.screen.route)
                                 }
                             }
                         },
@@ -173,5 +169,17 @@ fun BottomNavBar(
                 }
             }
         }
+    }
+}
+
+/** Переход на вкладку нижнего меню: без дублей в стеке, с сохранением состояния вкладок. */
+fun NavController.navigateToTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.startDestinationId) {
+            saveState = true
+            inclusive = false
+        }
+        launchSingleTop = true
+        restoreState = true
     }
 }
