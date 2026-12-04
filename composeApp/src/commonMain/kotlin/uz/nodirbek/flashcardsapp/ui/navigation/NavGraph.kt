@@ -86,7 +86,7 @@ fun NavGraph(
                 val homeState by homeViewModel.uiState.collectAsState()
                 LibraryScreen(
                     deckTransferRepository = container.deckTransferRepository,
-                    myDecks = homeState.decks.map { it.deck },
+                    myDecks = homeState.decks,
                     onOpenDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
                     onImportFile = { navController.navigate(Screen.Import.route) },
                     onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },

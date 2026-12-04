@@ -124,6 +124,16 @@ object BuiltInDecks {
         )
     )
 
+    /** Несколько слов курса для предпросмотра: пары «английский → перевод». */
+    @OptIn(ExperimentalResourceApi::class)
+    suspend fun preview(deck: BuiltInDeck, lang: TranslationLang, count: Int = 12): List<Pair<String, String>> {
+        val text = Res.readBytes(deck.resourcePath).decodeToString()
+        return buildDeck(deck, text, lang).subRows.first().cards.take(count).map { it.front to it.back }
+    }
+
+    /** Сколько частей получится в курсе. */
+    fun partCount(deck: BuiltInDeck): Int = (deck.wordCount + PART_SIZE - 1) / PART_SIZE
+
     @OptIn(ExperimentalResourceApi::class)
     suspend fun load(deck: BuiltInDeck, lang: TranslationLang): FdeckFile {
         val text = Res.readBytes(deck.resourcePath).decodeToString()

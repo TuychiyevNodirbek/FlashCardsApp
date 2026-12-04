@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,7 +24,7 @@ import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDeck
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDecks
 import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
-import uz.nodirbek.flashcardsapp.shared.model.Deck
+import uz.nodirbek.flashcardsapp.ui.state.DeckWithStats
 import uz.nodirbek.flashcardsapp.ui.components.UnifiedAppBar
 import uz.nodirbek.flashcardsapp.ui.theme.OutfitFamily
 
@@ -38,7 +36,7 @@ import uz.nodirbek.flashcardsapp.ui.theme.OutfitFamily
 @Composable
 fun LibraryScreen(
     deckTransferRepository: DeckTransferRepository,
-    myDecks: List<Deck>,
+    myDecks: List<DeckWithStats>,
     onOpenDeck: (deckId: String) -> Unit,
     onImportFile: () -> Unit,
     onBrowseAnkiWeb: () -> Unit,
@@ -50,7 +48,7 @@ fun LibraryScreen(
     var importError by remember { mutableStateOf<String?>(null) }
 
     pendingDeck?.let { deck ->
-        CourseLanguageDialog(
+        CoursePreviewSheet(
             deck = deck,
             isImporting = isImporting,
             error = importError,
@@ -90,11 +88,11 @@ fun LibraryScreen(
             SectionTitle("Курсы английского", "Готовые колоды с переводом на русский или узбекский")
             BuiltInDecks.all.forEach { deck ->
                 // Курс уже добавлен — открываем его, а не создаём копию.
-                val existing = myDecks.firstOrNull { it.parentId == null && it.name.startsWith(deck.title) }
+                val existing = myDecks.firstOrNull { it.deck.parentId == null && it.deck.name.startsWith(deck.title) }
                 CourseRow(
                     deck = deck,
-                    added = existing != null,
-                    onClick = { if (existing != null) onOpenDeck(existing.id) else pendingDeck = deck }
+                    progress = existing?.let { courseProgress(it) },
+                    onClick = { if (existing != null) onOpenDeck(existing.deck.id) else pendingDeck = deck }
                 )
             }
 
@@ -136,7 +134,7 @@ private fun SectionTitle(title: String, subtitle: String?) {
 }
 
 @Composable
-private fun CourseRow(deck: BuiltInDeck, added: Boolean, onClick: () -> Unit) {
+private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier
@@ -161,9 +159,24 @@ private fun CourseRow(deck: BuiltInDeck, added: Boolean, onClick: () -> Unit) {
                 fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text("${deck.wordCount} слов · EN → RU / UZ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (progress == null) {
+                Text("${deck.wordCount} слов · EN → RU / UZ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text(
+                    "Начато ${progress.started} из ${progress.total} слов",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(4.dp))
+                LinearProgressIndicator(
+                    progress = { progress.fraction },
+                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
         }
-        if (added) {
+        Spacer(Modifier.width(10.dp))
+        if (progress != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
@@ -207,8 +220,25 @@ private fun SourceRow(emoji: String, title: String, subtitle: String, onClick: (
     }
 }
 
+/** Сколько слов курса пользователь уже начал учить. */
+private data class CourseProgress(val started: Int, val total: Int) {
+    val fraction: Float get() = if (total == 0) 0f else started.toFloat() / total
+}
+
+private fun courseProgress(course: DeckWithStats): CourseProgress {
+    val all = listOf(course) + course.children
+    val total = all.sumOf { it.totalCards }
+    val fresh = all.sumOf { it.newCards }
+    return CourseProgress(started = (total - fresh).coerceAtLeast(0), total = total)
+}
+
+/**
+ * Предпросмотр курса перед добавлением: уровень, объём, примеры слов
+ * на выбранном языке перевода и кнопка «Добавить курс».
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CourseLanguageDialog(
+private fun CoursePreviewSheet(
     deck: BuiltInDeck,
     isImporting: Boolean,
     error: String?,
@@ -216,41 +246,89 @@ private fun CourseLanguageDialog(
     onConfirm: (TranslationLang) -> Unit
 ) {
     var selected by remember { mutableStateOf(TranslationLang.fromSystem()) }
-    AlertDialog(
+    val sample by produceState<List<Pair<String, String>>>(emptyList(), deck, selected) {
+        value = runCatching { BuiltInDecks.preview(deck, selected) }.getOrDefault(emptyList())
+    }
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text("${deck.levelName} · ${deck.level}") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    "Язык перевода / Tarjima tili",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp)
+        ) {
+            Text(
+                "${deck.levelName} · ${deck.level}",
+                fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(deck.description, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "${deck.wordCount} слов · ${BuiltInDecks.partCount(deck)} частей · юниты по 10 слов",
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(Modifier.height(16.dp))
+            Text("Язык перевода / Tarjima tili", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TranslationLang.entries.forEach { lang ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .selectable(selected = selected == lang, enabled = !isImporting, role = Role.RadioButton) { selected = lang }
-                            .padding(vertical = 4.dp)
-                    ) {
-                        RadioButton(selected = selected == lang, onClick = null, enabled = !isImporting)
-                        Spacer(Modifier.width(8.dp))
-                        Text("English → ${lang.label}")
+                    FilterChip(
+                        selected = selected == lang,
+                        onClick = { selected = lang },
+                        enabled = !isImporting,
+                        label = { Text("EN → ${lang.label}") }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Примеры слов",
+                fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(6.dp))
+            val shape = RoundedCornerShape(12.dp)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            ) {
+                if (sample.isEmpty()) {
+                    Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                     }
                 }
-                if (error != null) {
-                    Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                sample.forEachIndexed { i, (en, tr) ->
+                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
+                        Text(en, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text(tr, Modifier.weight(1f), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(selected) }, enabled = !isImporting) {
-                if (isImporting) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Text("Добавить")
+
+            if (error != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(error, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !isImporting) { Text("Отмена") } }
-    )
+            Spacer(Modifier.height(18.dp))
+            Button(
+                onClick = { onConfirm(selected) },
+                enabled = !isImporting,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                if (isImporting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                else Text("Добавить курс", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+        }
+    }
 }
