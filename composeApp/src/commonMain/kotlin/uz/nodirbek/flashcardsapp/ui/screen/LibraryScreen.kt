@@ -385,7 +385,7 @@ private fun LibrarySearchField(query: String, onQueryChange: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
-        placeholder = { Text("Курс, тема или слово: airport, аэропорт…") },
+        placeholder = { Text("Курс, тема или слово", maxLines = 1) },
         leadingIcon = { Icon(Icons.Default.Search, null) },
         trailingIcon = {
             if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Default.Close, "Очистить") }
