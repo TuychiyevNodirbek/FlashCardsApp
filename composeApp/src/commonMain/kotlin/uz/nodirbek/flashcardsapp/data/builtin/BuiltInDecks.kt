@@ -131,6 +131,13 @@ object BuiltInDecks {
         return buildDeck(deck, text, lang).subRows.first().cards.take(count).map { it.front to it.back }
     }
 
+    /** Все слова курса парами «английский → перевод» (для теста на уровень). */
+    @OptIn(ExperimentalResourceApi::class)
+    suspend fun words(deck: BuiltInDeck, lang: TranslationLang): List<Pair<String, String>> {
+        val text = Res.readBytes(deck.resourcePath).decodeToString()
+        return buildDeck(deck, text, lang).subRows.flatMap { it.cards }.map { it.front to it.back }
+    }
+
     /** Сколько частей получится в курсе. */
     fun partCount(deck: BuiltInDeck): Int = (deck.wordCount + PART_SIZE - 1) / PART_SIZE
 

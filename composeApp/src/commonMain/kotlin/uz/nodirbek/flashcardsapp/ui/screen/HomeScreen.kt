@@ -74,7 +74,8 @@ fun HomeScreen(
     onNavigateToDeck: (String) -> Unit = {},
     unitRepository: UnitRepository? = null,
     lastCourseId: String? = null,
-    onOpenUnit: (deckId: String, unitIndex: Int) -> Unit = { _, _ -> }
+    onOpenUnit: (deckId: String, unitIndex: Int) -> Unit = { _, _ -> },
+    onPlacementTest: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var searchOpen by remember { mutableStateOf(false) }
@@ -207,7 +208,8 @@ fun HomeScreen(
                     deckTransferRepository = deckTransferRepository,
                     onCourseAdded = onNavigateToDeck,
                     onCreateDeck = { showAddDeckSheet = true },
-                    onImport = onNavigateToImport
+                    onImport = onNavigateToImport,
+                    onPlacementTest = onPlacementTest
                 )
             } else if (filteredDecks.isEmpty()) {
                 EmptyHomeState(

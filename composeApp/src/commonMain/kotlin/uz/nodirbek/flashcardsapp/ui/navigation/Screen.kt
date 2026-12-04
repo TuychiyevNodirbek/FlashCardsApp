@@ -70,6 +70,10 @@ sealed class Screen(val route: String) {
     object Import : Screen("import")
     object AnkiWebBrowse : Screen("anki-web-browse")
     object OpenTDBBrowse : Screen("opentdb-browse")
+    object PlacementTest : Screen("placement-test?from={from}") {
+        fun createRoute(from: String) = "placement-test?from=$from"
+        const val ARG_FROM = "from"
+    }
 
     companion object {
         val bottomNavRoots = setOf(Home.route, Library.route, Stats.route, Settings.route)

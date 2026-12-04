@@ -40,7 +40,8 @@ fun LibraryScreen(
     onOpenDeck: (deckId: String) -> Unit,
     onImportFile: () -> Unit,
     onBrowseAnkiWeb: () -> Unit,
-    onBrowseOpenTDB: () -> Unit
+    onBrowseOpenTDB: () -> Unit,
+    onPlacementTest: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var pendingDeck by remember { mutableStateOf<BuiltInDeck?>(null) }
@@ -85,6 +86,8 @@ fun LibraryScreen(
                 .padding(bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            PlacementBanner(onClick = onPlacementTest)
+            Spacer(Modifier.height(6.dp))
             SectionTitle("Курсы английского", "Готовые колоды с переводом на русский или узбекский")
             BuiltInDecks.all.forEach { deck ->
                 // Курс уже добавлен — открываем его, а не создаём копию.

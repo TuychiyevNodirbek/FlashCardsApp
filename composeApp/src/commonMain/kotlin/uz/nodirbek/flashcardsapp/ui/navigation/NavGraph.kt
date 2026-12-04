@@ -72,7 +72,8 @@ fun NavGraph(
                     onNavigateToDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
                     unitRepository = container.unitRepository,
                     lastCourseId = lastCourseId,
-                    onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) }
+                    onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) },
+                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("empty_state")) }
                 )
             }
 
@@ -90,7 +91,28 @@ fun NavGraph(
                     onOpenDeck = { deckId -> navController.navigate(Screen.Deck.createRoute(deckId)) },
                     onImportFile = { navController.navigate(Screen.Import.route) },
                     onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
-                    onBrowseOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) }
+                    onBrowseOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) },
+                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("library")) }
+                )
+            }
+
+            composable(
+                Screen.PlacementTest.route,
+                arguments = listOf(navArgument(Screen.PlacementTest.ARG_FROM) {
+                    type = NavType.StringType
+                    defaultValue = "unknown"
+                })
+            ) { entry ->
+                PlacementTestScreen(
+                    deckTransferRepository = container.deckTransferRepository,
+                    entryPoint = entry.arguments?.getString(Screen.PlacementTest.ARG_FROM) ?: "unknown",
+                    onBack = { navController.popBackStack() },
+                    onCourseAdded = { courseId ->
+                        navController.navigate(Screen.Deck.createRoute(courseId)) {
+                            popUpTo(Screen.PlacementTest.route) { inclusive = true }
+                        }
+                    },
+                    onChooseOtherLevel = { navController.navigateToTab(Screen.Library.route) }
                 )
             }
 

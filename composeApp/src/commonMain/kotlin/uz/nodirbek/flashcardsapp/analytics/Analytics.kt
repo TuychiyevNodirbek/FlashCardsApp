@@ -28,4 +28,6 @@ object AnalyticsEvents {
     const val SESSION_COMPLETE = "session_complete"
     const val STREAK_DAY = "streak_day"
     const val ACHIEVEMENT_UNLOCKED = "achievement_unlocked"
+    const val PLACEMENT_STARTED = "placement_started"
+    const val PLACEMENT_COMPLETE = "placement_complete"
 }

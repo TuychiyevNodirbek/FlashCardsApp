@@ -38,7 +38,8 @@ fun CourseStartState(
     deckTransferRepository: DeckTransferRepository,
     onCourseAdded: (courseId: String) -> Unit,
     onCreateDeck: () -> Unit,
-    onImport: () -> Unit
+    onImport: () -> Unit,
+    onPlacementTest: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var lang by remember { mutableStateOf(TranslationLang.fromSystem()) }
@@ -66,6 +67,9 @@ fun CourseStartState(
             lineHeight = 20.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
+        Spacer(Modifier.height(12.dp))
+        PlacementBanner(enabled = !isAdding, onClick = onPlacementTest)
 
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,6 +152,35 @@ fun CourseStartState(
             Text("  ·  ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             SecondaryLink("Импорт", enabled = !isAdding, onClick = onImport)
         }
+    }
+}
+
+/** Плашка «Не знаю свой уровень» → тест на уровень. Используется и в библиотеке. */
+@Composable
+fun PlacementBanner(enabled: Boolean = true, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("🎯", fontSize = 26.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                "Не знаете свой уровень?", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
+                fontSize = 15.sp, color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Text(
+                "Пройдите тест за 2 минуты — подберём курс",
+                fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+            )
+        }
+        Text("→", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 
