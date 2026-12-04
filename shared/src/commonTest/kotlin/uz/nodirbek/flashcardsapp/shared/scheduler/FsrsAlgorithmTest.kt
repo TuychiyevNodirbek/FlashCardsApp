@@ -3,6 +3,7 @@ package uz.nodirbek.flashcardsapp.shared.scheduler
 import kotlinx.datetime.Clock
 import uz.nodirbek.flashcardsapp.shared.model.Card
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class FsrsAlgorithmTest {
@@ -107,5 +108,39 @@ class FsrsAlgorithmTest {
             assertTrue(card.difficulty in 1f..10f, "Difficulty out of bounds: ${card.difficulty}")
             today = RateCardUseCase.addDays(today, card.interval.coerceAtLeast(1))
         }
+    }
+
+    // --- Эталонные значения FSRS-5: при retention 0.9 интервал = round(S), S0 = w[grade-1] ---
+
+    @Test
+    fun `fsrs5 reference initial stability and intervals`() {
+        val w = FsrsAlgorithm.DEFAULT_WEIGHTS
+        val good = fsrs.rate(newCard(), quality = 2, todayDate = "2024-01-01")
+        val hard = fsrs.rate(newCard(), quality = 1, todayDate = "2024-01-01")
+        val easy = fsrs.rate(newCard(), quality = 3, todayDate = "2024-01-01")
+
+        assertEquals(w[2], good.stability.toDouble(), 1e-4)
+        assertEquals(3, good.interval)
+        assertEquals(1, hard.interval)
+        assertEquals(16, easy.interval)
+        // D0(Good) = w4 - e^(w5*2) + 1
+        assertEquals(w[4] - kotlin.math.exp(w[5] * 2) + 1, good.difficulty.toDouble(), 1e-4)
+    }
+
+    @Test
+    fun `same day review uses short term stability`() {
+        val w = FsrsAlgorithm.DEFAULT_WEIGHTS
+        val first = fsrs.rate(newCard(), quality = 0, todayDate = "2024-01-01") // Again → сегодня
+        val second = fsrs.rate(first, quality = 2, todayDate = "2024-01-01")    // Good в тот же день
+        val expected = w[0] * kotlin.math.exp(w[17] * (0 + w[18]))
+        assertEquals(expected, second.stability.toDouble(), 1e-3)
+    }
+
+    @Test
+    fun `forget stability never exceeds previous stability`() {
+        var card = fsrs.rate(newCard(), quality = 3, todayDate = "2024-01-01")
+        val before = card.stability
+        card = fsrs.rate(card, quality = 0, todayDate = "2024-01-02")
+        assertTrue(card.stability <= before)
     }
 }
