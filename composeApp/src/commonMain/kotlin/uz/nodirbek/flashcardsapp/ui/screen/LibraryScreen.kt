@@ -226,9 +226,9 @@ private data class CourseProgress(val started: Int, val total: Int) {
 }
 
 private fun courseProgress(course: DeckWithStats): CourseProgress {
-    val all = listOf(course) + course.children
-    val total = all.sumOf { it.totalCards }
-    val fresh = all.sumOf { it.newCards }
+    // Счётчики курса уже включают слова всех его частей.
+    val total = course.totalCards
+    val fresh = course.newCards
     return CourseProgress(started = (total - fresh).coerceAtLeast(0), total = total)
 }
 
