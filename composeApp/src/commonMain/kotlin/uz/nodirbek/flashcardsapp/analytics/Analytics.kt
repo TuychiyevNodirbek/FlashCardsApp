@@ -34,6 +34,8 @@ object AnalyticsUserProps {
 
 object AnalyticsEvents {
     const val ONBOARDING_COMPLETE = "onboarding_complete"
+    const val HOME_HERO_SHOWN = "home_hero_shown"
+    const val HOME_HERO_CLICKED = "home_hero_clicked"
     const val DECK_CREATED = "deck_created"
     const val DECK_IMPORTED = "deck_imported"
     const val IMPORT_STARTED = "import_started"

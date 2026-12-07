@@ -1,5 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import kotlinx.datetime.toLocalDateTime
+
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
@@ -47,17 +49,13 @@ import androidx.compose.ui.unit.sp
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
 import uz.nodirbek.flashcardsapp.shared.data.repository.UnitRepository
 import uz.nodirbek.flashcardsapp.ui.components.ContinueCourseCard
+import uz.nodirbek.flashcardsapp.ui.components.HomeHeroCard
+import uz.nodirbek.flashcardsapp.ui.state.pickHomeHero
 import uz.nodirbek.flashcardsapp.shared.model.Deck
 import uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase
 import kotlin.math.ceil
 import uz.nodirbek.flashcardsapp.ui.components.BackHandler
-import uz.nodirbek.flashcardsapp.ui.components.BannerAction
-import uz.nodirbek.flashcardsapp.ui.components.BannerEmojiBadge
-import uz.nodirbek.flashcardsapp.ui.components.BannerLeadingSize
-import uz.nodirbek.flashcardsapp.ui.components.BannerStyle
-import uz.nodirbek.flashcardsapp.ui.components.HomeBanner
 import uz.nodirbek.flashcardsapp.ui.components.SnackbarData
-import uz.nodirbek.flashcardsapp.ui.components.TopBannerCarousel
 import uz.nodirbek.flashcardsapp.ui.components.TopSnackbar
 import uz.nodirbek.flashcardsapp.ui.components.rememberAppExiter
 import uz.nodirbek.flashcardsapp.ui.components.rememberSnackbarState
@@ -111,6 +109,19 @@ fun HomeScreen(
     }
 
     val today = RateCardUseCase.getTodayDate()
+    val reviewedToday = uiState.allStats.firstOrNull { it.date == today }?.reviewCount ?: 0
+    val hour = remember(today) {
+        kotlinx.datetime.Clock.System.now()
+            .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).hour
+    }
+    val hero = pickHomeHero(
+        cardCount = uiState.cardCount,
+        reviewCount = uiState.todayReviewCount,
+        newCount = uiState.todayNewCount,
+        streak = uiState.streak,
+        reviewedToday = reviewedToday,
+        hour = hour
+    )
 
     val filteredDecks = remember(uiState.decks, searchQuery) {
         if (searchQuery.isBlank()) uiState.decks
@@ -229,6 +240,13 @@ fun HomeScreen(
                     contentPadding = PaddingValues(top = 4.dp, bottom = 160.dp)
                 ) {
                     if (searchQuery.isBlank()) {
+                        item(key = "hero") {
+                            HomeHeroCard(
+                                hero = hero,
+                                onStudy = onNavigateToStudy,
+                                onImport = onNavigateToImport
+                            )
+                        }
                         if (unitRepository != null) {
                             item(key = "continue") {
                                 ContinueCourseCard(
@@ -396,144 +414,6 @@ fun HomeScreen(
         }
     }
     } // end outer Box
-}
-
-/**
- * Набор баннеров верхней карусели. Пустые по смыслу баннеры (нулевая серия,
- * пустая коллекция) не показываются, чтобы карусель не крутила заглушки.
- */
-@Composable
-private fun homeBanners(
-    uiState: HomeUiState,
-    reviewedToday: Int,
-    deckCount: Int,
-    onStartReview: () -> Unit,
-    onOpenImport: () -> Unit
-): List<HomeBanner> {
-    val banners = mutableListOf<HomeBanner>()
-
-    // ── Цель дня ──────────────────────────────────────────────────
-    val dailyGoal = uiState.dailyGoal
-    val goalMet = dailyGoal > 0 && reviewedToday >= dailyGoal
-    val progress = if (dailyGoal > 0) (reviewedToday.toFloat() / dailyGoal).coerceIn(0f, 1f) else 0f
-    val reviewCount = uiState.todayReviewCount
-    val newCount = uiState.todayNewCount
-    val hasWork = reviewCount > 0 || newCount > 0
-    banners += HomeBanner(
-        id = "daily_goal",
-        title = "Сегодня",
-        subtitle = when {
-            !hasWork -> "Всё повторено ✓"
-            reviewCount > 0 && newCount > 0 -> "$reviewCount повторов · $newCount новых"
-            reviewCount > 0 -> "$reviewCount на повтор"
-            else -> "$newCount новых слов"
-        },
-        subtitleColor = if (hasWork) null else FdGreen,
-        action = if (hasWork) {
-            BannerAction(
-                label = "Начать",
-                color = FdOrange,
-                shadowColor = FdOrangeDark,
-                onClick = onStartReview
-            )
-        } else null,
-        leading = {
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.size(BannerLeadingSize),
-                    color = if (goalMet) FdGreen else FdPrimary,
-                    trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
-                    strokeWidth = 6.dp
-                )
-                Text(
-                    if (goalMet) "✓" else "${(progress * 100).toInt()}%",
-                    fontFamily = OutfitFamily,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (goalMet) 22.sp else 14.sp,
-                    color = if (goalMet) FdGreen else MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    )
-
-    // ── Серия ─────────────────────────────────────────────────────
-    if (uiState.streak > 0) {
-        val streak = uiState.streak
-        banners += HomeBanner(
-            id = "streak",
-            title = "Серия $streak ${plural(streak, "день", "дня", "дней")}",
-            subtitle = if (uiState.streakRecord > streak)
-                "Рекорд: ${uiState.streakRecord} ${plural(uiState.streakRecord, "день", "дня", "дней")}"
-            else
-                "Это твой рекорд — не прерывай!",
-            subtitleColor = if (uiState.streakRecord > streak) null else FdOrange,
-            action = BannerAction(
-                label = "Продолжить",
-                color = FdOrange,
-                shadowColor = FdOrangeDark,
-                onClick = onStartReview
-            ),
-            leading = { BannerEmojiBadge("🔥", FdOrange.copy(alpha = 0.14f)) }
-        )
-    }
-
-    // ── Промо: прокачай уровень ───────────────────────────────────
-    // 100 XP на уровень, 10 XP за верный ответ (HomeViewModel.rateCard),
-    // поэтому «осталось карточек» — честная оценка, а не круглое число.
-    val xpToNextLevel = 100 - (uiState.xp % 100).toInt()
-    val cardsToNextLevel = ceil(xpToNextLevel / 10.0).toInt()
-    banners += HomeBanner(
-        id = "promo_level",
-        title = "Прокачай уровень ⚡",
-        subtitle = "До Lv.${uiState.level + 1} осталось $xpToNextLevel XP — это примерно " +
-            "$cardsToNextLevel ${plural(cardsToNextLevel, "карточка", "карточки", "карточек")}",
-        style = BannerStyle.Promo(FdPrimary, FdPurple),
-        action = BannerAction(
-            label = "Вперёд",
-            color = Color.White,
-            shadowColor = Color.White.copy(alpha = 0.45f),
-            textColor = FdPrimaryDark,
-            onClick = onStartReview
-        ),
-        leading = { BannerEmojiBadge("⭐", Color.White.copy(alpha = 0.22f)) }
-    )
-
-    // ── Промо: готовые колоды ─────────────────────────────────────
-    banners += HomeBanner(
-        id = "promo_import",
-        title = "Учись легко 📦",
-        subtitle = "Импортируй колоду из Anki или CSV — тысячи слов за минуту",
-        style = BannerStyle.Promo(FdOrange, FdRed),
-        action = BannerAction(
-            label = "Открыть",
-            color = Color.White,
-            shadowColor = Color.White.copy(alpha = 0.45f),
-            textColor = FdOrangeDark,
-            onClick = onOpenImport
-        ),
-        onClick = onOpenImport,
-        leading = { BannerEmojiBadge("🚀", Color.White.copy(alpha = 0.22f)) }
-    )
-
-    // ── Коллекция ─────────────────────────────────────────────────
-    if (uiState.cardCount > 0) {
-        banners += HomeBanner(
-            id = "collection",
-            title = "Коллекция",
-            subtitle = "$deckCount ${plural(deckCount, "колода", "колоды", "колод")} · " +
-                "${uiState.cardCount} ${plural(uiState.cardCount, "карта", "карты", "карт")}",
-            action = BannerAction(
-                label = "Добавить",
-                color = FdPrimary,
-                shadowColor = FdPrimaryDark,
-                onClick = onOpenImport
-            ),
-            leading = { BannerEmojiBadge("📚", FdPrimary.copy(alpha = 0.14f)) }
-        )
-    }
-
-    return banners
 }
 
 /** Русские падежные формы: 1 день / 2 дня / 5 дней. */
