@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Экран импорта -->
+    <string name="import_title">Импорт карточек</string>
+    <string name="import_step">Шаг %1$d из %2$d</string>
+    <string name="import_step_source">Откуда добавить слова?</string>
+    <string name="import_step_preview">Проверьте карточки</string>
+    <string name="import_step_deck">В какую колоду?</string>
+
+    <string name="import_source_paste">Вставить текст</string>
+    <string name="import_source_paste_hint">Скопируйте список из Word, Telegram или заметок</string>
+    <string name="import_paste_placeholder">apple — яблоко\nhello — привет</string>
+    <string name="import_paste_from_clipboard">Вставить из буфера</string>
+    <string name="import_paste_check">Проверить</string>
+    <string name="import_clipboard_found">В буфере обмена найден список слов</string>
+    <string name="import_clipboard_empty">В буфере обмена нет текста</string>
+    <string name="import_source_file">Файл</string>
+    <string name="import_source_file_hint">CSV, TXT, Anki (.apkg) или колода .md</string>
+    <string name="import_source_photo">Фото</string>
+    <string name="import_source_photo_hint">Страница учебника или список слов</string>
+    <string name="import_soon">Скоро</string>
+    <string name="import_photo_soon_message">Распознавание фото появится в следующих версиях</string>
+    <string name="import_source_ankiweb">Найти готовые колоды в AnkiWeb</string>
+    <string name="import_loading">Читаем файл…</string>
+
+    <string name="import_help_title">Как подготовить файл?</string>
+    <string name="import_help_body">Одна карточка — одна строка: слово, разделитель, перевод. Разделитель может быть Tab, точка с запятой, запятая или тире. Если в переводе есть запятая, возьмите его в кавычки или используйте «;».</string>
+    <string name="import_help_example">apple;яблоко\nbanana;банан\nhello;привет, здравствуйте</string>
+    <string name="import_help_copy">Скопировать пример</string>
+    <string name="import_help_copied">Пример скопирован</string>
+
+    <string name="import_found_skipped">Найдено %1$d · пропущено %2$d</string>
+    <string name="import_detected_langs">%1$s → %2$s</string>
+    <string name="import_swap_question">Похоже, стороны перепутаны: слева перевод. Поменять местами?</string>
+    <string name="import_swap_yes">Поменять</string>
+    <string name="import_swap_no">Нет</string>
+    <string name="import_show_all">Показать все (%1$d)</string>
+    <string name="import_show_less">Свернуть</string>
+    <string name="import_skipped_title">Пропущенные строки</string>
+    <string name="import_skipped_line">Строка %1$d: %2$s</string>
+    <string name="import_skip_no_separator">нет разделителя</string>
+    <string name="import_skip_empty_side">пустое слово или перевод</string>
+    <string name="import_skipped_fix">Исправить</string>
+    <string name="import_advanced">Дополнительно</string>
+    <string name="import_delimiter">Разделитель</string>
+    <string name="import_swap_sides">Поменять стороны местами</string>
+    <string name="import_front">Слово</string>
+    <string name="import_back">Перевод</string>
+    <string name="import_row_invalid">Заполните обе стороны</string>
+    <string name="import_delete_row">Удалить строку</string>
+    <string name="import_edit_row">Изменить строку</string>
+    <string name="import_next">Далее</string>
+    <string name="import_back_action">Назад</string>
+    <string name="import_fdeck_found">Колода из файла</string>
+    <string name="import_anki_found">Колода Anki</string>
+
+    <string name="import_new_deck">Новая колода</string>
+    <string name="import_new_deck_name">Название колоды</string>
+    <string name="import_existing_deck">Или добавить в существующую</string>
+    <string name="import_search_decks">Поиск колоды</string>
+    <string name="import_no_decks_found">Колоды не найдены</string>
+    <string name="import_skip_duplicates">Пропускать дубли</string>
+    <string name="import_default_deck_name">Импорт %1$s</string>
+
+    <string name="import_done_title">Готово!</string>
+    <string name="import_done_summary">Добавлено %1$d · пропущено %2$d</string>
+    <string name="import_done_dupes">Из пропущенных — дубли: %1$d</string>
+    <string name="import_study_now">Учить сейчас</string>
+    <string name="import_open_deck">Открыть колоду</string>
+    <string name="import_finish">Готово</string>
+    <string name="import_undo">Отменить</string>
+    <string name="import_undone">Импорт отменён</string>
+    <string name="import_snackbar_added">Добавлено: %1$d</string>
+
+    <string name="import_error_title">Не получилось</string>
+    <string name="import_error_pick_other">Выбрать другой файл</string>
+    <string name="import_error_no_pairs">В тексте нет строк вида «слово;перевод». Проверьте разделитель или вставьте текст вручную.</string>
+    <string name="import_error_too_large">Слишком большой список: больше %1$d строк. Разделите его на несколько частей.</string>
+    <string name="import_error_newer_version">Файл создан в более новой версии приложения. Обновите приложение и попробуйте снова.</string>
+    <string name="import_error_md_unsupported">Импорт колод .md здесь недоступен. Скопируйте слова и вставьте их текстом.</string>
+    <string name="import_error_generic">Не удалось импортировать: %1$s</string>
+
+    <plurals name="import_cards">
+        <item quantity="one">%1$d карточка</item>
+        <item quantity="few">%1$d карточки</item>
+        <item quantity="many">%1$d карточек</item>
+        <item quantity="other">%1$d карточки</item>
+    </plurals>
+    <plurals name="import_button">
+        <item quantity="one">Импортировать %1$d карточку</item>
+        <item quantity="few">Импортировать %1$d карточки</item>
+        <item quantity="many">Импортировать %1$d карточек</item>
+        <item quantity="other">Импортировать %1$d карточки</item>
+    </plurals>
+    <plurals name="import_themes">
+        <item quantity="one">%1$d тема</item>
+        <item quantity="few">%1$d темы</item>
+        <item quantity="many">%1$d тем</item>
+        <item quantity="other">%1$d темы</item>
+    </plurals>
+</resources>

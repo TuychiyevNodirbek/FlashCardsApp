@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="uz.nodirbek.flashcardsapp" />
+                  <option name="mobileSdkAppId" value="1:114465050435:android:13396a491764bc6aafa9f6" />
+                  <option name="projectId" value="flashcards-a08c7" />
+                  <option name="projectNumber" value="114465050435" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
