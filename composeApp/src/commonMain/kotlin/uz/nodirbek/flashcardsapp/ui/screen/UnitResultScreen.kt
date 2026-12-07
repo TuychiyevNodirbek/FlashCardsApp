@@ -1,6 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.animation.core.*
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -45,7 +47,7 @@ fun UnitResultScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(if (isPerfect) FdPrimary else MaterialTheme.colorScheme.background)
+            .background(if (isPerfect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background)
     ) {
         // Конфетти только при идеальном результате
         if (isPerfect) {
@@ -64,12 +66,12 @@ fun UnitResultScreen(
             Text(
                 if (isPerfect) "Идеально!" else "Юнит пройден!",
                 fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 28.sp,
-                color = if (isPerfect) Color.White else MaterialTheme.colorScheme.onSurface
+                color = if (isPerfect) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
             )
             Text(
                 "Юнит ${unitIndex + 1}",
                 fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                color = if (isPerfect) Color.White.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isPerfect) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(32.dp))
 
@@ -77,14 +79,14 @@ fun UnitResultScreen(
                 ResultStatBox(
                     value = "$pct%",
                     label = "Точность",
-                    color = if (isPerfect) Color.White else FdGreen,
+                    color = if (isPerfect) MaterialTheme.colorScheme.onPrimary else TetradTheme.colors.success.base,
                     isPerfect = isPerfect,
                     modifier = Modifier.weight(1f)
                 )
                 ResultStatBox(
                     value = if (totalAnswers > 0) "$correctAnswers/$totalAnswers" else "—",
                     label = "Верно",
-                    color = if (isPerfect) Color.White else FdPrimary,
+                    color = if (isPerfect) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                     isPerfect = isPerfect,
                     modifier = Modifier.weight(1f)
                 )
@@ -93,13 +95,13 @@ fun UnitResultScreen(
             // XP earned chip
             if (xpEarned > 0) {
                 Spacer(Modifier.height(20.dp))
-                val xpBg = if (isPerfect) Color.White.copy(alpha = 0.2f) else Color(0xFFFFF3B0)
-                val xpText = if (isPerfect) Color.White else Color(0xFFA07800)
+                val xpBg = if (isPerfect) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f) else TetradTheme.colors.xp.container
+                val xpText = if (isPerfect) MaterialTheme.colorScheme.onPrimary else TetradTheme.colors.xp.onContainer
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(CircleShape)
                         .background(xpBg)
-                        .border(1.5.dp, xpText.copy(alpha = 0.4f), RoundedCornerShape(50))
+                        .border(1.5.dp, xpText.copy(alpha = 0.4f), CircleShape)
                         .padding(horizontal = 18.dp, vertical = 8.dp)
                 ) {
                     Text(
@@ -118,32 +120,20 @@ fun UnitResultScreen(
                 PressButton(
                     onClick = onNextUnit,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = if (isPerfect) Color.White else FdPrimary,
-                    shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(14.dp)
+                    color = if (isPerfect) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                    shadowColor = TetradTheme.colors.primary.lip,
+                    shape = MaterialTheme.shapes.medium
                 ) {
                     Text(
                         if (nextSectionName != null) "Дальше: $nextSectionName →" else "Следующий юнит →",
                         fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                        color = if (isPerfect) FdPrimary else Color.White
+                        color = if (isPerfect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
                     )
                 }
                 Spacer(Modifier.height(12.dp))
             }
 
-            PressButton(
-                onClick = onBackToUnits,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = if (isPerfect) Color.White.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
-                shadowColor = if (isPerfect) Color.White.copy(alpha = 0.25f) else MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    "К юнитам",
-                    fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    color = if (isPerfect) Color.White else MaterialTheme.colorScheme.onSurface
-                )
-            }
+            TetradButton("К юнитам", onBackToUnits, Modifier.fillMaxWidth(), variant = ButtonVariant.Inverse)
         }
     }
 }
@@ -183,7 +173,7 @@ private fun ConfettiOverlay() {
                 Box(
                     Modifier
                         .size(piece.size.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(MaterialTheme.shapes.extraSmall)
                         .background(piece.color.copy(alpha = 0.8f))
                 )
             }
@@ -207,13 +197,13 @@ private fun ResultStatBox(
     isPerfect: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val bg = if (isPerfect) Color.White.copy(alpha = 0.15f) else color.copy(alpha = 0.1f)
-    val border = if (isPerfect) Color.White.copy(alpha = 0.3f) else color.copy(alpha = 0.3f)
+    val bg = if (isPerfect) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f) else color.copy(alpha = 0.1f)
+    val border = if (isPerfect) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f) else color.copy(alpha = 0.3f)
     Box(
         modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(bg)
-            .border(1.5.dp, border, RoundedCornerShape(14.dp))
+            .border(1.5.dp, border, MaterialTheme.shapes.medium)
             .padding(16.dp),
         contentAlignment = Alignment.Center
     ) {

@@ -1,5 +1,6 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import uz.nodirbek.flashcardsapp.ui.theme.TetradTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -179,7 +180,7 @@ private fun IntroContent(lang: TranslationLang, onLang: (TranslationLang) -> Uni
             }
         }
         Spacer(Modifier.height(28.dp))
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) {
+        Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) {
             Text("Начать тест", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
@@ -197,7 +198,7 @@ private fun QuestionContent(
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         LinearProgressIndicator(
             progress = { (number - 1).toFloat() / total },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(MaterialTheme.shapes.extraSmall),
             trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
         Spacer(Modifier.height(8.dp))
@@ -213,11 +214,11 @@ private fun QuestionContent(
         Spacer(Modifier.weight(0.6f))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             question.options.forEachIndexed { i, option ->
-                val shape = RoundedCornerShape(14.dp)
+                val shape = MaterialTheme.shapes.medium
                 val (bg, border) = when {
                     picked == null -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.outlineVariant
-                    i == question.correct -> Color(0xFFD7F5C2) to Color(0xFF58A700)
-                    i == picked -> Color(0xFFFFDADA) to Color(0xFFEA2B2B)
+                    i == question.correct -> TetradTheme.colors.success.container to TetradTheme.colors.success.base
+                    i == picked -> TetradTheme.colors.danger.container to TetradTheme.colors.danger.base
                     else -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.outlineVariant
                 }
                 Box(
@@ -231,7 +232,7 @@ private fun QuestionContent(
                 ) {
                     Text(
                         option, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                        color = if (picked != null && (i == question.correct || i == picked)) Color(0xFF1F1F1F)
+                        color = if (picked != null && (i == question.correct || i == picked)) MaterialTheme.colorScheme.onSurface
                         else MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -265,7 +266,7 @@ private fun ResultContent(
         Text("Вам подходит", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
         Box(
-            Modifier.size(96.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.primary),
+            Modifier.size(96.dp).clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
             Text(deck.level, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = MaterialTheme.colorScheme.onPrimary)
@@ -297,7 +298,7 @@ private fun ResultContent(
             },
             enabled = !adding,
             modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(12.dp)
+            shape = MaterialTheme.shapes.medium
         ) {
             if (adding) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             else Text("Начать курс ${deck.level}", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)

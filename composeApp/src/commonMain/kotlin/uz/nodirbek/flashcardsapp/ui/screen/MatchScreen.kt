@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -39,15 +40,15 @@ private fun MatchTileBox(
     val isWrong = tile.id in wrongIds && isSelected
 
     val bgColor = when {
-        isMatched -> FdGreenLight
-        isWrong -> FdRedLight
-        isSelected -> FdPrimaryLight
+        isMatched -> TetradTheme.colors.success.container
+        isWrong -> TetradTheme.colors.danger.container
+        isSelected -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surface
     }
     val borderColor = when {
-        isMatched -> FdGreen
-        isWrong -> FdRed
-        isSelected -> FdPrimary
+        isMatched -> TetradTheme.colors.success.base
+        isWrong -> TetradTheme.colors.danger.base
+        isSelected -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.outline
     }
 
@@ -55,9 +56,9 @@ private fun MatchTileBox(
         Modifier
             .fillMaxWidth()
             .height(56.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(bgColor)
-            .border(2.dp, borderColor, RoundedCornerShape(10.dp))
+            .border(2.dp, borderColor, MaterialTheme.shapes.small)
             .then(
                 if (!isMatched) Modifier.clickable {
                     if (isSelected) return@clickable
@@ -67,14 +68,14 @@ private fun MatchTileBox(
         contentAlignment = Alignment.Center
     ) {
         if (isMatched) {
-            Text("✓", fontSize = 16.sp, color = FdGreen)
+            Text("✓", fontSize = 16.sp, color = TetradTheme.colors.success.base)
         } else {
             Text(
                 tile.text,
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
-                color = if (isSelected) FdPrimary else MaterialTheme.colorScheme.onSurface,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -114,10 +115,7 @@ fun MatchContent(
                 Spacer(Modifier.height(12.dp))
                 Text("Нет карточек", fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(20.dp))
-                uz.nodirbek.flashcardsapp.ui.components.PressButton(
-                    onClick = onBackClick, modifier = Modifier.width(160.dp).height(48.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(12.dp)
-                ) { Text("Назад", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White) }
+                TetradButton("Назад", onBackClick, Modifier.width(160.dp), variant = ButtonVariant.Primary, size = ButtonSize.Medium)
             }
         }
         return
@@ -178,13 +176,13 @@ fun MatchContent(
                         val mins = elapsedSeconds / 60
                         val secs = elapsedSeconds % 60
                         Box(
-                            Modifier.clip(RoundedCornerShape(8.dp)).background(FdPrimaryLight)
-                                .border(1.5.dp, FdPrimary.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                            Modifier.clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primaryContainer)
+                                .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), MaterialTheme.shapes.small)
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text(
                                 "$mins:${secs.toString().padStart(2, '0')}",
-                                fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = FdPrimary
+                                fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary
                             )
                         }
                         Spacer(Modifier.width(8.dp))
@@ -192,7 +190,7 @@ fun MatchContent(
                     LinearProgressIndicator(
                         progress = if (cards.isNotEmpty()) matched.size.toFloat() / cards.size else 0f,
                         modifier = Modifier.fillMaxWidth(),
-                        color = FdGreen, trackColor = MaterialTheme.colorScheme.outline
+                        color = TetradTheme.colors.success.base, trackColor = MaterialTheme.colorScheme.outline
                     )
                 }
             }

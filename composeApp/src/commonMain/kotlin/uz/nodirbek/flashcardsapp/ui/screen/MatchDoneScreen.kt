@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +32,7 @@ fun MatchDoneScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(FdPrimary)
+            .background(MaterialTheme.colorScheme.primary)
             .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -39,11 +40,11 @@ fun MatchDoneScreen(
         if (isNewRecord) {
             Text("🏆", fontSize = 60.sp)
             Spacer(Modifier.height(8.dp))
-            Text("Новый рекорд!", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 28.sp, color = Color.White)
+            Text("Новый рекорд!", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 28.sp, color = MaterialTheme.colorScheme.onPrimary)
         } else {
             Text("🎯", fontSize = 60.sp)
             Spacer(Modifier.height(8.dp))
-            Text("Завершено!", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 28.sp, color = Color.White)
+            Text("Завершено!", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 28.sp, color = MaterialTheme.colorScheme.onPrimary)
         }
         Spacer(Modifier.height(28.dp))
 
@@ -57,23 +58,9 @@ fun MatchDoneScreen(
         }
         Spacer(Modifier.height(36.dp))
 
-        PressButton(
-            onClick = onPlayAgain,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            color = Color.White, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-        ) {
-            Text("Сыграть снова", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FdPrimary)
-        }
+        TetradButton("Сыграть снова", onPlayAgain, Modifier.fillMaxWidth(), variant = ButtonVariant.Inverse)
         Spacer(Modifier.height(12.dp))
-        PressButton(
-            onClick = onDone,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            color = Color.White.copy(alpha = 0.15f),
-            shadowColor = Color.White.copy(alpha = 0.25f),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Text("Готово", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-        }
+        TetradButton("Готово", onDone, Modifier.fillMaxWidth(), variant = ButtonVariant.Inverse)
     }
 }
 
@@ -81,16 +68,16 @@ fun MatchDoneScreen(
 private fun MatchStatBox(value: String, label: String, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.15f))
-            .border(1.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f))
+            .border(1.5.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
             .padding(16.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = Color.White)
+            Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = MaterialTheme.colorScheme.onPrimary)
             Spacer(Modifier.height(4.dp))
-            Text(label, fontSize = 11.sp, color = Color.White.copy(alpha = 0.75f))
+            Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f))
         }
     }
 }

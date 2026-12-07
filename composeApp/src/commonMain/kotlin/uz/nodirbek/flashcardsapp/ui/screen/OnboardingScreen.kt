@@ -1,5 +1,6 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import uz.nodirbek.flashcardsapp.ui.theme.FdPrimary
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -62,7 +64,7 @@ private val LEVEL_CHOICES = listOf(
     LevelChoice("Свободно читаю", "B2 · для экзаменов", 3)
 )
 
-private val Blue = Color(0xFF4255FF)
+private val Blue = FdPrimary  // brand ink indigo (constant: same in both themes)
 
 /**
  * Короткий онбординг: приветствие → цель → уровень. Цель — до первой карточки меньше чем за минуту.
@@ -243,7 +245,7 @@ private fun LevelStep(
             TranslationLang.entries.forEach { option ->
                 val sel = option == lang
                 Box(
-                    Modifier.clip(RoundedCornerShape(10.dp))
+                    Modifier.clip(MaterialTheme.shapes.small)
                         .background(if (sel) Color.White else Color.White.copy(alpha = 0.15f))
                         .clickable(enabled = !isAdding) { onLangChange(option) }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -303,7 +305,7 @@ private fun OptionRow(
     emoji: String?, title: String, hint: String?,
     selected: Boolean, enabled: Boolean, onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         Modifier.fillMaxWidth().clip(shape)
             .background(if (selected) Color.White else Color.White.copy(alpha = 0.12f))
@@ -339,7 +341,7 @@ private fun WhiteButton(text: String, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().height(54.dp),
         color = Color.White,
         shadowColor = Color.White.copy(alpha = 0.35f),
-        shape = RoundedCornerShape(16.dp)
+        shape = MaterialTheme.shapes.large
     ) {
         Text(text, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Blue)
     }

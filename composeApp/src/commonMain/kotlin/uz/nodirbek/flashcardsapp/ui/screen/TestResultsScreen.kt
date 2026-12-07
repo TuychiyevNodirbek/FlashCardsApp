@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,9 +43,9 @@ fun TestResultsScreen(
                         Modifier.size(100.dp).clip(CircleShape)
                             .background(
                                 when {
-                                    accuracy >= 0.8f -> FdGreen
-                                    accuracy >= 0.5f -> FdOrange
-                                    else -> FdRed
+                                    accuracy >= 0.8f -> TetradTheme.colors.success.base
+                                    accuracy >= 0.5f -> TetradTheme.colors.accent.base
+                                    else -> TetradTheme.colors.danger.base
                                 }
                             ),
                         contentAlignment = Alignment.Center
@@ -72,9 +73,9 @@ fun TestResultsScreen(
 
                     // Stat row
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ResultStatBox("$correct", "Правильно", FdGreen, Modifier.weight(1f))
-                        ResultStatBox("${total - correct}", "Ошибок", FdRed, Modifier.weight(1f))
-                        ResultStatBox("$total", "Всего", FdPrimary, Modifier.weight(1f))
+                        ResultStatBox("$correct", "Правильно", TetradTheme.colors.success.base, Modifier.weight(1f))
+                        ResultStatBox("${total - correct}", "Ошибок", TetradTheme.colors.danger.base, Modifier.weight(1f))
+                        ResultStatBox("$total", "Всего", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(20.dp))
                 }
@@ -93,16 +94,16 @@ fun TestResultsScreen(
                     Column {
                         Box(
                             Modifier.fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(FdRedLight)
-                                .border(1.5.dp, FdRed.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(TetradTheme.colors.danger.container)
+                                .border(1.5.dp, TetradTheme.colors.danger.base.copy(alpha = 0.35f), MaterialTheme.shapes.medium)
                                 .padding(14.dp)
                         ) {
                             Column {
                                 Text(result.card.front, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                                 Spacer(Modifier.height(4.dp))
-                                Text("Ваш ответ: ${result.userAnswer}", fontSize = 12.sp, color = FdRed)
-                                Text("Правильно: ${result.card.back}", fontSize = 12.sp, color = FdGreen)
+                                Text("Ваш ответ: ${result.userAnswer}", fontSize = 12.sp, color = TetradTheme.colors.danger.base)
+                                Text("Правильно: ${result.card.back}", fontSize = 12.sp, color = TetradTheme.colors.success.base)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -114,25 +115,10 @@ fun TestResultsScreen(
             // Buttons
             item {
                 if (mistakes.isNotEmpty()) {
-                    PressButton(
-                        onClick = onRepeatMistakes,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        color = FdOrange, shadowColor = FdOrangeDark, shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text(
-                            "Повторить ошибки (${mistakes.size})",
-                            fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White
-                        )
-                    }
+                    TetradButton("Повторить ошибки (${mistakes.size})", onRepeatMistakes, Modifier.fillMaxWidth(), variant = ButtonVariant.Accent)
                     Spacer(Modifier.height(10.dp))
                 }
-                PressButton(
-                    onClick = onDone,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Готово", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Готово", onDone, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary)
             }
         }
     }
@@ -141,9 +127,9 @@ fun TestResultsScreen(
 @Composable
 private fun ResultStatBox(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(12.dp))
+        modifier.clip(MaterialTheme.shapes.medium)
             .background(color.copy(alpha = 0.1f))
-            .border(1.5.dp, color.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+            .border(1.5.dp, color.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
             .padding(12.dp),
         contentAlignment = Alignment.Center
     ) {
