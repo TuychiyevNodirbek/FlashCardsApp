@@ -46,7 +46,9 @@ fun LibraryScreen(
     onImportFile: () -> Unit,
     onBrowseAnkiWeb: () -> Unit,
     onBrowseOpenTDB: () -> Unit,
-    onPlacementTest: () -> Unit
+    onPlacementTest: () -> Unit,
+    tipDismissals: Map<String, String> = emptyMap(),
+    onDismissTip: (String) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var pendingDeck by remember { mutableStateOf<BuiltInDeck?>(null) }
@@ -114,7 +116,11 @@ fun LibraryScreen(
             LibrarySearchField(query = query, onQueryChange = { query = it })
 
             if (query.isBlank()) {
-                PlacementBanner(onClick = onPlacementTest)
+                val today = uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase.getTodayDate()
+                val placement = uz.nodirbek.flashcardsapp.ui.state.HomeTip.PLACEMENT
+                if (!uz.nodirbek.flashcardsapp.ui.state.isTipSnoozed(placement, tipDismissals, today)) {
+                    PlacementBanner(onClick = onPlacementTest, onDismiss = { onDismissTip(placement.id) })
+                }
                 Shelf.entries.forEach { shelf ->
                     Spacer(Modifier.height(6.dp))
                     SectionTitle(shelf.title, shelf.subtitle)

@@ -51,6 +51,9 @@ import uz.nodirbek.flashcardsapp.shared.data.repository.UnitRepository
 import uz.nodirbek.flashcardsapp.ui.components.ContinueCourseCard
 import uz.nodirbek.flashcardsapp.ui.components.HomeHeroCard
 import uz.nodirbek.flashcardsapp.ui.state.pickHomeHero
+import uz.nodirbek.flashcardsapp.ui.state.pickHomeTip
+import uz.nodirbek.flashcardsapp.ui.state.HomeTip
+import uz.nodirbek.flashcardsapp.ui.components.TipCard
 import uz.nodirbek.flashcardsapp.shared.model.Deck
 import uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase
 import kotlin.math.ceil
@@ -77,7 +80,9 @@ fun HomeScreen(
     lastCourseId: String? = null,
     onOpenUnit: (deckId: String, unitIndex: Int) -> Unit = { _, _ -> },
     onPlacementTest: () -> Unit = {},
-    dailyQuests: uz.nodirbek.flashcardsapp.data.quests.DailyQuests? = null
+    dailyQuests: uz.nodirbek.flashcardsapp.data.quests.DailyQuests? = null,
+    tipDismissals: Map<String, String> = emptyMap(),
+    onDismissTip: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var searchOpen by remember { mutableStateOf(false) }
@@ -121,6 +126,14 @@ fun HomeScreen(
         streak = uiState.streak,
         reviewedToday = reviewedToday,
         hour = hour
+    )
+    val tip = pickHomeTip(
+        cardCount = uiState.cardCount,
+        reminderEnabled = uiState.reminderEnabled,
+        xp = uiState.xp,
+        reviewedToday = reviewedToday,
+        dismissals = tipDismissals,
+        today = today
     )
 
     val filteredDecks = remember(uiState.decks, searchQuery) {
@@ -246,6 +259,19 @@ fun HomeScreen(
                                 onStudy = onNavigateToStudy,
                                 onImport = onNavigateToImport
                             )
+                        }
+                        if (tip != null) {
+                            item(key = "tip_${tip.id}") {
+                                HomeTipCard(
+                                    tip = tip,
+                                    xp = uiState.xp,
+                                    onOpenSettings = onNavigateToSettings,
+                                    onStudy = onNavigateToStudy,
+                                    onImport = onNavigateToImport,
+                                    onDismiss = { onDismissTip(tip.id) },
+                                    modifier = Modifier.animateItem().padding(horizontal = 14.dp, vertical = 4.dp)
+                                )
+                            }
                         }
                         if (unitRepository != null) {
                             item(key = "continue") {
@@ -414,6 +440,39 @@ fun HomeScreen(
         }
     }
     } // end outer Box
+}
+
+@Composable
+private fun HomeTipCard(
+    tip: HomeTip,
+    xp: Long,
+    onOpenSettings: () -> Unit,
+    onStudy: () -> Unit,
+    onImport: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (tip) {
+        HomeTip.REMINDER -> TipCard(
+            tip.id, "🔔", "Не теряйте серию",
+            "Включите напоминание — подскажем, когда пора повторить",
+            "Включить", FdPrimary, onOpenSettings, onDismiss, modifier
+        )
+        HomeTip.LEVEL_UP -> {
+            val left = 100 - (xp % 100).toInt()
+            val cards = (left + 9) / 10
+            TipCard(
+                tip.id, "⭐", "Почти новый уровень",
+                "Осталось $left XP — примерно $cards ${plural(cards, "карточка", "карточки", "карточек")}",
+                "Добить", FdPurple, onStudy, onDismiss, modifier
+            )
+        }
+        HomeTip.IMPORT, HomeTip.PLACEMENT -> TipCard(
+            tip.id, "📦", "Есть колода в Anki?",
+            "Импортируйте из Anki или CSV — тысячи слов за минуту",
+            "Импорт", FdOrange, onImport, onDismiss, modifier
+        )
+    }
 }
 
 /** Русские падежные формы: 1 день / 2 дня / 5 дней. */

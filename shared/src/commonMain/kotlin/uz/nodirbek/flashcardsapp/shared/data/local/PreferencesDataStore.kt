@@ -38,6 +38,7 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
         private val ONBOARDING_SEEN_KEY = booleanPreferencesKey("onboarding_seen")
         private val UNLOCKED_ACHIEVEMENTS_KEY = stringSetPreferencesKey("unlocked_achievements")
         private val LAST_COURSE_KEY = stringPreferencesKey("last_course_id") // курс последнего открытого юнита
+        private val TIP_DISMISSED_KEY = stringSetPreferencesKey("tip_dismissed") // «id|YYYY-MM-DD»
         private val QUEST_STATE_KEY = stringPreferencesKey("daily_quest_state") // «дата|юниты|слова|идеальные|бонус»
     }
 
@@ -58,6 +59,20 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
     val unlockedAchievements: Flow<Set<String>> = dataStore.data.map { it[UNLOCKED_ACHIEVEMENTS_KEY] ?: emptySet() }
     val lastCourseId: Flow<String?> = dataStore.data.map { it[LAST_COURSE_KEY] }
     val questState: Flow<String?> = dataStore.data.map { it[QUEST_STATE_KEY] }
+
+    /** Когда пользователь закрыл каждую подсказку: id → дата (YYYY-MM-DD). */
+    val tipDismissals: Flow<Map<String, String>> = dataStore.data.map { prefs ->
+        (prefs[TIP_DISMISSED_KEY] ?: emptySet()).mapNotNull { entry ->
+            entry.split('|').takeIf { it.size == 2 }?.let { it[0] to it[1] }
+        }.toMap()
+    }
+
+    suspend fun dismissTip(id: String, date: String) {
+        dataStore.edit { prefs ->
+            val rest = (prefs[TIP_DISMISSED_KEY] ?: emptySet()).filterNot { it.startsWith("$id|") }
+            prefs[TIP_DISMISSED_KEY] = rest.toSet() + "$id|$date"
+        }
+    }
 
     /** Атомарно читает и перезаписывает состояние ежедневных заданий. */
     suspend fun updateQuestState(transform: (String?) -> String) {

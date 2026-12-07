@@ -42,6 +42,15 @@ fun NavGraph(
 
     val hazeState = remember { HazeState() }
     val lastCourseId by container.preferencesDataStore.lastCourseId.collectAsState(initial = null)
+    val tipDismissals by container.preferencesDataStore.tipDismissals.collectAsState(initial = null)
+    val tipScope = rememberCoroutineScope()
+    val dismissTip: (String) -> Unit = { id ->
+        tipScope.launch {
+            container.preferencesDataStore.dismissTip(
+                id, uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase.getTodayDate()
+            )
+        }
+    }
     // Ежедневные задания; запись идёт в области всего графа, чтобы не прерываться при уходе с экрана юнита.
     val dailyQuests = remember { uz.nodirbek.flashcardsapp.data.quests.DailyQuests(container.preferencesDataStore) }
     val questScope = rememberCoroutineScope()
@@ -78,7 +87,10 @@ fun NavGraph(
                     lastCourseId = lastCourseId,
                     onOpenUnit = { deckId, unitIndex -> navController.navigate(Screen.UnitFlow.createRoute(deckId, unitIndex)) },
                     onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("empty_state")) },
-                    dailyQuests = dailyQuests
+                    dailyQuests = dailyQuests,
+                    // null — DataStore ещё не прочитан: не мигаем уже закрытой подсказкой.
+                    tipDismissals = tipDismissals ?: ALL_TIPS_HIDDEN,
+                    onDismissTip = dismissTip
                 )
             }
 
@@ -97,7 +109,9 @@ fun NavGraph(
                     onImportFile = { navController.navigate(Screen.Import.route) },
                     onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
                     onBrowseOpenTDB = { navController.navigate(Screen.OpenTDBBrowse.route) },
-                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("library")) }
+                    onPlacementTest = { navController.navigate(Screen.PlacementTest.createRoute("library")) },
+                    tipDismissals = tipDismissals ?: ALL_TIPS_HIDDEN,
+                    onDismissTip = dismissTip
                 )
             }
 
@@ -497,3 +511,9 @@ fun NavGraph(
     }
     } // end Box
 }
+
+/** Пока настройки не загружены, считаем все подсказки закрытыми сегодня. */
+private val ALL_TIPS_HIDDEN: Map<String, String> =
+    uz.nodirbek.flashcardsapp.ui.state.HomeTip.entries.associate {
+        it.id to uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase.getTodayDate()
+    }
