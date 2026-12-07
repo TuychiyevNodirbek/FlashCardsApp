@@ -80,9 +80,13 @@ fun WriteContent(
         }
     }
 
+    var finished by remember { mutableStateOf(false) }
+
     fun advance() {
+        if (finished) return
         val next = errorQueue.next()
         if (next == null) {
+            finished = true  // guard against a double Enter firing onDone twice
             onDone(correctCount, errorQueue.totalPrimary)
         } else {
             currentCard = next
@@ -167,8 +171,13 @@ fun WriteContent(
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { check() }),
+                    // Enter: first press checks the answer, second press goes to the next word
+                    // (also on the last word, where it finishes the unit).
+                    keyboardOptions = KeyboardOptions(imeAction = if (revealed) ImeAction.Next else ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { if (revealed) advance() else check() },
+                        onNext = { if (revealed) advance() else check() }
+                    ),
                     decorationBox = { inner ->
                         if (input.isEmpty()) {
                             Text("Введите слово...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
