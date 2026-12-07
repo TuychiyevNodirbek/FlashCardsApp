@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import uz.nodirbek.flashcardsapp.ui.components.SharedTextInbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -108,6 +109,15 @@ fun App(container: AppContainer, startDestination: String? = null) {
                         onboardingRoute?.let {
                             navController.navigate(it)
                             onboardingRoute = null
+                        }
+                    }
+                    // Текст из «Поделиться» → экран импорта (сам текст он заберёт из SharedTextInbox).
+                    val sharedText by SharedTextInbox.pending.collectAsState()
+                    LaunchedEffect(sharedText) {
+                        if (sharedText != null &&
+                            navController.currentBackStackEntry?.destination?.route != Screen.Import.route
+                        ) {
+                            navController.navigate(Screen.Import.route)
                         }
                     }
                     NavGraph(

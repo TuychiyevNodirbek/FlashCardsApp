@@ -436,12 +436,20 @@ fun NavGraph(
                 ImportScreen(
                     viewModel = homeViewModel,
                     deckTransferRepository = container.deckTransferRepository,
-                    onCardsImported = { cards ->
-                        homeViewModel.addCards(cards)
-                        navController.popBackStack()
-                    },
+                    // Экран импорта сам показывает итог; навигация — по кнопкам «Учить сейчас» / «Открыть колоду».
+                    onCardsImported = { cards -> homeViewModel.addCards(cards) },
                     onBackClick = { navController.popBackStack() },
-                    onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) }
+                    onBrowseAnkiWeb = { navController.navigate(Screen.AnkiWebBrowse.route) },
+                    onStudyDeck = { deckId ->
+                        navController.navigate(Screen.SrsReview.createRoute(deckId)) {
+                            popUpTo(Screen.Import.route) { inclusive = true }
+                        }
+                    },
+                    onOpenDeck = { deckId ->
+                        navController.navigate(Screen.Deck.createRoute(deckId)) {
+                            popUpTo(Screen.Import.route) { inclusive = true }
+                        }
+                    }
                 )
             }
 

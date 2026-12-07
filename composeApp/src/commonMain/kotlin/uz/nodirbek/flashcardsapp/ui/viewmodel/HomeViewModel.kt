@@ -415,6 +415,23 @@ class HomeViewModel(
         viewModelScope.launch { cardRepository.insertCards(cards) }
     }
 
+    /**
+     * Отмена импорта: насовсем удаляет добавленные карточки и колоды, созданные этим импортом,
+     * вместе с их темами и карточками в них (для .md-курса).
+     */
+    fun undoImport(cardIds: List<String>, createdDeckIds: List<String>) {
+        viewModelScope.launch {
+            if (cardIds.isNotEmpty()) cardRepository.permanentlyDeleteCardsByIds(cardIds)
+            createdDeckIds.forEach { deckId ->
+                val children = deckRepository.getChildDecks(deckId).first()
+                (children.map { it.id } + deckId).forEach { id ->
+                    cardRepository.permanentlyDeleteCardsByDeck(id)
+                    deckRepository.permanentlyDeleteDeckById(id)
+                }
+            }
+        }
+    }
+
     fun updateCard(card: Card) {
         viewModelScope.launch { cardRepository.updateCard(card) }
     }
