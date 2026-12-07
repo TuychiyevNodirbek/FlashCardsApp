@@ -25,7 +25,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uz.nodirbek.flashcardsapp.shared.model.Card
-import uz.nodirbek.flashcardsapp.ui.components.PressButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.PlayArrow
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import uz.nodirbek.flashcardsapp.ui.theme.*
 
 // ── Single-card Listen ───────────────────────────────────────────────────────
@@ -56,65 +60,44 @@ fun SingleCardListen(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = Spacing.screen),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(20.dp))
-        Text(
-            "🎧 Прослушайте и выберите перевод",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold
-        )
+        ExerciseHint("🎧 Прослушайте и выберите перевод")
         Spacer(Modifier.height(20.dp))
 
         // Big replay button
-        Box(
-            Modifier
-                .size(96.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(FdPrimaryLight)
-                .border(2.dp, FdPrimary.copy(alpha = 0.4f), RoundedCornerShape(24.dp))
-                .clickable { onSpeak(card.front) },
-            contentAlignment = Alignment.Center
+        TactileSurface(
+            onClick = { onSpeak(card.front) },
+            modifier = Modifier.size(104.dp, 104.dp + 6.dp),
+            color = TetradTheme.colors.primary.base,
+            lipColor = TetradTheme.colors.primary.lip,
+            shape = MaterialTheme.shapes.extraLarge,
+            lip = 6.dp
         ) {
-            Text("🔊", fontSize = 44.sp)
+            Icon(Icons.Default.PlayArrow, "Прослушать ещё раз", tint = TetradTheme.colors.primary.onBase, modifier = Modifier.size(56.dp))
         }
 
         Spacer(Modifier.height(24.dp))
 
-        options.forEach { option ->
-            val isSelected = selected == option
-            val isCorrect = option == card.back
-            val bgColor = when {
-                !revealed -> if (isSelected) FdPrimaryLight else MaterialTheme.colorScheme.surface
-                isCorrect -> FdGreenLight
-                isSelected -> FdRedLight
-                else -> MaterialTheme.colorScheme.surface
-            }
-            val borderColor = when {
-                !revealed -> if (isSelected) FdPrimary else MaterialTheme.colorScheme.outline
-                isCorrect -> FdGreen
-                isSelected -> FdRed
-                else -> MaterialTheme.colorScheme.outline
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(bgColor)
-                    .border(2.dp, borderColor, RoundedCornerShape(12.dp))
-                    .clickable(enabled = !revealed) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            options.forEach { option ->
+                val isSelected = selected == option
+                val isCorrect = option == card.back
+                AnswerOption(
+                    text = option,
+                    state = when {
+                        !revealed -> if (isSelected) AnswerState.Selected else AnswerState.Idle
+                        isCorrect -> AnswerState.Correct
+                        isSelected -> AnswerState.Wrong
+                        else -> AnswerState.Dimmed
+                    },
+                    onClick = {
                         selected = option
                         revealed = true
-                    }
-                    .padding(16.dp)
-            ) {
-                Text(
-                    option,
-                    fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    },
+                    enabled = !revealed
                 )
             }
         }
@@ -122,24 +105,18 @@ fun SingleCardListen(
         Spacer(Modifier.weight(1f))
 
         if (revealed) {
-            PressButton(
-                onClick = { onResult(selected == card.back) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-            ) {
-                Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            }
-        } else {
-            Text(
-                "Не могу слушать сейчас",
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = OutfitFamily,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .clickable { onCantListen() }
-                    .padding(vertical = 8.dp)
+            val ok = selected == card.back
+            FeedbackBanner(ok, if (ok) "Отлично!" else "Правильно: ${card.back}")
+            Spacer(Modifier.height(Spacing.sm))
+            TetradButton(
+                text = "Далее",
+                onClick = { onResult(ok) },
+                modifier = Modifier.fillMaxWidth(),
+                variant = if (ok) ButtonVariant.Success else ButtonVariant.Danger,
+                trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
             )
+        } else {
+            TetradButton("Не могу слушать сейчас", onCantListen, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -168,68 +145,34 @@ fun SingleCardMultiChoice(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = Spacing.screen),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(20.dp))
-        Text(
-            "Выберите перевод",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold
-        )
+        ExerciseHint("Выберите перевод")
         Spacer(Modifier.height(14.dp))
 
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                .padding(20.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                card.front,
-                fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp,
-                color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center
-            )
-        }
+        PromptCard(card.front)
 
         Spacer(Modifier.height(20.dp))
 
-        options.forEach { option ->
-            val isSelected = selected == option
-            val isCorrect = option == card.back
-            val bgColor = when {
-                !revealed -> if (isSelected) FdPrimaryLight else MaterialTheme.colorScheme.surface
-                isCorrect -> FdGreenLight
-                isSelected -> FdRedLight
-                else -> MaterialTheme.colorScheme.surface
-            }
-            val borderColor = when {
-                !revealed -> if (isSelected) FdPrimary else MaterialTheme.colorScheme.outline
-                isCorrect -> FdGreen
-                isSelected -> FdRed
-                else -> MaterialTheme.colorScheme.outline
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(bgColor)
-                    .border(2.dp, borderColor, RoundedCornerShape(12.dp))
-                    .clickable(enabled = !revealed) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            options.forEach { option ->
+                val isSelected = selected == option
+                val isCorrect = option == card.back
+                AnswerOption(
+                    text = option,
+                    state = when {
+                        !revealed -> if (isSelected) AnswerState.Selected else AnswerState.Idle
+                        isCorrect -> AnswerState.Correct
+                        isSelected -> AnswerState.Wrong
+                        else -> AnswerState.Dimmed
+                    },
+                    onClick = {
                         selected = option
                         revealed = true
-                    }
-                    .padding(16.dp)
-            ) {
-                Text(
-                    option,
-                    fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    },
+                    enabled = !revealed
                 )
             }
         }
@@ -237,13 +180,16 @@ fun SingleCardMultiChoice(
         Spacer(Modifier.weight(1f))
 
         if (revealed) {
-            PressButton(
-                onClick = { onResult(selected == card.back) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-            ) {
-                Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            }
+            val ok = selected == card.back
+            FeedbackBanner(ok, if (ok) "Отлично!" else "Правильно: ${card.back}")
+            Spacer(Modifier.height(Spacing.sm))
+            TetradButton(
+                text = "Далее",
+                onClick = { onResult(ok) },
+                modifier = Modifier.fillMaxWidth(),
+                variant = if (ok) ButtonVariant.Success else ButtonVariant.Danger,
+                trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
+            )
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -277,49 +223,32 @@ fun SingleCardWrite(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Spacing.screen)
     ) {
         Spacer(Modifier.height(20.dp))
-        Text(
-            "Напечатайте слово",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold
-        )
+        ExerciseHint("Напечатайте слово")
         Spacer(Modifier.height(10.dp))
 
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                .padding(20.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                card.back,
-                fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp,
-                color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center
-            )
-        }
+        PromptCard(card.back)
 
         Spacer(Modifier.height(16.dp))
 
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .heightIn(min = 56.dp)
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surface)
                 .border(
                     2.dp,
                     when (checkResult) {
-                        true -> FdGreen
-                        false -> FdRed
-                        null -> if (input.isNotEmpty()) FdPrimary else MaterialTheme.colorScheme.outline
+                        true -> TetradTheme.colors.success.base
+                        false -> TetradTheme.colors.danger.base
+                        null -> if (input.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     },
-                    RoundedCornerShape(12.dp)
+                    MaterialTheme.shapes.medium
                 )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = Spacing.md, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             BasicTextField(
@@ -328,18 +257,18 @@ fun SingleCardWrite(
                 modifier = Modifier.weight(1f).focusRequester(focusRequester),
                 textStyle = LocalTextStyle.current.copy(
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 16.sp,
+                    fontSize = 18.sp,
                     fontFamily = OutfitFamily,
                     fontWeight = FontWeight.SemiBold
                 ),
-                cursorBrush = SolidColor(FdPrimary),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {
                     if (!revealed) check() else onResult(checkResult == true)
                 }),
                 decorationBox = { inner ->
-                    if (input.isEmpty()) Text("Введите слово...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                    if (input.isEmpty()) Text("Введите слово...", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
                     inner()
                 }
             )
@@ -348,41 +277,21 @@ fun SingleCardWrite(
         if (revealed) {
             Spacer(Modifier.height(12.dp))
             val isCorrect = checkResult == true
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isCorrect) FdGreenLight else FdRedLight)
-                    .border(2.dp, if (isCorrect) FdGreen else FdRed, RoundedCornerShape(12.dp))
-                    .padding(14.dp)
-            ) {
-                Text(
-                    if (isCorrect) "✓ Правильно!" else "✗ Правильно: ${card.front}",
-                    fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                    color = if (isCorrect) FdGreen else FdRed
-                )
-            }
+            FeedbackBanner(isCorrect, if (isCorrect) "Правильно!" else "Правильно: ${card.front}")
         }
 
         Spacer(Modifier.weight(1f))
 
         if (!revealed) {
-            PressButton(
-                onClick = { check() },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp),
-                enabled = input.isNotBlank()
-            ) {
-                Text("Проверить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            }
+            TetradButton("Проверить", { check() }, Modifier.fillMaxWidth(), enabled = input.isNotBlank())
         } else {
-            PressButton(
+            TetradButton(
+                text = "Далее",
                 onClick = { onResult(checkResult == true) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-            ) {
-                Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            }
+                modifier = Modifier.fillMaxWidth(),
+                variant = if (checkResult == true) ButtonVariant.Success else ButtonVariant.Danger,
+                trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
+            )
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -491,14 +400,14 @@ fun SingleCardScramble(
     }
 
     val answerBorder = when {
-        !revealed -> FdPrimary
-        isCorrect -> FdGreen
-        else -> FdRed
+        !revealed -> MaterialTheme.colorScheme.outlineVariant
+        isCorrect -> TetradTheme.colors.success.base
+        else -> TetradTheme.colors.danger.base
     }
     val answerBg = when {
         !revealed -> MaterialTheme.colorScheme.surface
-        isCorrect -> FdGreenLight
-        else -> FdRedLight
+        isCorrect -> TetradTheme.colors.success.container
+        else -> TetradTheme.colors.danger.container
     }
 
     // Tile dimensions scale down for larger chunks so they still look balanced
@@ -510,32 +419,14 @@ fun SingleCardScramble(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = Spacing.screen),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(20.dp))
-        Text(
-            if (chunkSize == 1) "Собери слово из букв" else "Собери слово из слогов",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold
-        )
+        ExerciseHint(if (chunkSize == 1) "Собери слово из букв" else "Собери слово из слогов")
         Spacer(Modifier.height(12.dp))
 
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                card.back,
-                fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp,
-                color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center
-            )
-        }
+        PromptCard(card.back)
 
         Spacer(Modifier.height(20.dp))
 
@@ -543,9 +434,9 @@ fun SingleCardScramble(
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.large)
                 .background(answerBg)
-                .border(2.dp, answerBorder, RoundedCornerShape(12.dp))
+                .border(2.dp, answerBorder, MaterialTheme.shapes.large)
                 .padding(vertical = 12.dp, horizontal = 12.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -578,9 +469,9 @@ fun SingleCardScramble(
                                     .padding(3.dp)
                                     .height(36.dp)
                                     .widthIn(min = tileMinWidthDp.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(FdPrimaryLight)
-                                    .border(1.5.dp, FdPrimary.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                                    .border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                                     .then(if (!revealed) Modifier.clickable { removeTile(currentSlot) } else Modifier)
                                     .padding(horizontal = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -588,7 +479,7 @@ fun SingleCardScramble(
                                 Text(
                                     pool[poolIdx].text.uppercase(),
                                     fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
-                                    fontSize = tileFontSp.sp, color = FdPrimary
+                                    fontSize = tileFontSp.sp, color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         } else {
@@ -597,9 +488,8 @@ fun SingleCardScramble(
                                     .padding(3.dp)
                                     .height(36.dp)
                                     .width(emptySlotWidthDp.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-                                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             )
                         }
                     }
@@ -609,12 +499,7 @@ fun SingleCardScramble(
 
         if (revealed && !isCorrect) {
             Spacer(Modifier.height(8.dp))
-            Text(
-                "Правильно: ${card.front}",
-                fontSize = 13.sp, color = FdRed,
-                fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center
-            )
+            FeedbackBanner(false, "Правильно: ${card.front}")
         }
 
         Spacer(Modifier.height(20.dp))
@@ -627,34 +512,31 @@ fun SingleCardScramble(
         ) {
             pool.forEachIndexed { poolListIdx, item ->
                 val inUse = poolListIdx in usedPoolIndices
-                Box(
-                    Modifier
-                        .height(44.dp)
-                        .widthIn(min = 44.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            if (inUse) MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .border(
-                            1.5.dp,
-                            if (inUse) MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
-                            else MaterialTheme.colorScheme.outline,
-                            RoundedCornerShape(10.dp)
-                        )
-                        .then(
-                            if (!inUse && !revealed) Modifier.clickable { addTile(poolListIdx) }
-                            else Modifier
-                        )
-                        .padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (!inUse) {
+                if (inUse) {
+                    Box(
+                        Modifier
+                            .height(52.dp)
+                            .widthIn(min = 48.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    )
+                } else {
+                    TactileSurface(
+                        onClick = { addTile(poolListIdx) },
+                        modifier = Modifier.height(52.dp).widthIn(min = 48.dp),
+                        color = TetradTheme.colors.neutral.base,
+                        lipColor = TetradTheme.colors.neutral.lip,
+                        shape = MaterialTheme.shapes.medium,
+                        border = androidx.compose.foundation.BorderStroke(2.dp, TetradTheme.colors.neutral.lip),
+                        enabled = !revealed,
+                        haptic = false
+                    ) {
                         Text(
                             item.text.uppercase(),
                             fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
                             fontSize = poolFontSp.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 12.dp)
                         )
                     }
                 }
@@ -664,22 +546,15 @@ fun SingleCardScramble(
         Spacer(Modifier.weight(1f))
 
         if (!revealed) {
-            PressButton(
-                onClick = { check() },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp),
-                enabled = canCheck
-            ) {
-                Text("Проверить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            }
+            TetradButton("Проверить", { check() }, Modifier.fillMaxWidth(), enabled = canCheck)
         } else {
-            PressButton(
+            TetradButton(
+                text = "Далее",
                 onClick = { onResult(isCorrect) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-            ) {
-                Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            }
+                modifier = Modifier.fillMaxWidth(),
+                variant = if (isCorrect) ButtonVariant.Success else ButtonVariant.Danger,
+                trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
+            )
         }
         Spacer(Modifier.height(24.dp))
     }
