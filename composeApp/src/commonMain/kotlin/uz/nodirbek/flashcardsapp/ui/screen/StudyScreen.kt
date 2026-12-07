@@ -18,7 +18,14 @@ import uz.nodirbek.flashcardsapp.ui.theme.LocalIsDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.shape.CircleShape
+import uz.nodirbek.flashcardsapp.ui.designsystem.ButtonSize
+import uz.nodirbek.flashcardsapp.ui.designsystem.ButtonVariant
+import uz.nodirbek.flashcardsapp.ui.designsystem.TetradButton
+import uz.nodirbek.flashcardsapp.ui.designsystem.TetradIconButton
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,7 +56,6 @@ import uz.nodirbek.flashcardsapp.ui.components.rememberNotificationPermissionSta
 import uz.nodirbek.flashcardsapp.ui.components.rememberReminderScheduler
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import uz.nodirbek.flashcardsapp.ui.components.PressButton
 import uz.nodirbek.flashcardsapp.ui.theme.*
 import uz.nodirbek.flashcardsapp.ui.viewmodel.HomeViewModel
 import uz.nodirbek.flashcardsapp.ui.screen.exercise.SingleCardMultiChoice
@@ -208,18 +214,11 @@ fun StudyScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🎉", fontSize = 48.sp)
                     Spacer(Modifier.height(12.dp))
-                    Text("Нечего повторять!", fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Все карточки изучены на сегодня", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(24.dp))
-                    PressButton(
-                        onClick = onBackClick,
-                        modifier = Modifier.width(180.dp).height(48.dp),
-                        color = FdPrimary, shadowColor = FdPrimaryDark,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Назад", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                    }
+                    Text("Нечего повторять!", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(Spacing.xs))
+                    Text("Все карточки изучены на сегодня", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(Spacing.xl))
+                    TetradButton("Назад", onBackClick, Modifier.width(200.dp), size = ButtonSize.Medium)
                 }
             }
         } else {
@@ -264,8 +263,8 @@ fun StudyScreen(
         ) {
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFFFFD700).copy(alpha = 0.95f))
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(TetradTheme.colors.xp.base)
                     .padding(horizontal = 28.dp, vertical = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -276,13 +275,13 @@ fun StudyScreen(
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.Black,
                         fontSize = 22.sp,
-                        color = Color(0xFF7A5500)
+                        color = TetradTheme.colors.xp.onBase
                     )
                     Text(
                         "Удача! Двойные очки",
                         fontFamily = OutfitFamily,
                         fontSize = 12.sp,
-                        color = Color(0xFF7A5500).copy(alpha = 0.8f)
+                        color = TetradTheme.colors.xp.onBase.copy(alpha = 0.8f)
                     )
                 }
             }
@@ -300,9 +299,9 @@ fun StudyScreen(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(if (isDarkTheme) Color(0xFF2A2A3D) else Color.White)
-                        .border(1.5.dp, FdPrimary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), MaterialTheme.shapes.large)
                         .padding(16.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -310,10 +309,8 @@ fun StudyScreen(
                         Column {
                             Text(
                                 "Достижение разблокировано!",
-                                fontFamily = OutfitFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                color = FdPrimary
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 ach.title,
@@ -460,19 +457,19 @@ private fun SrsSessionContent(
                         Modifier
                             .weight(1f)
                             .padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)
                     ) {
                         repeat(unitSize) { idx ->
                             Box(
                                 Modifier
                                     .weight(1f)
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp))
+                                    .height(10.dp)
+                                    .clip(CircleShape)
                                     .background(
                                         when {
-                                            idx < indexInUnit -> FdPrimary
-                                            idx == indexInUnit -> FdPrimary.copy(alpha = 0.4f)
-                                            else -> MaterialTheme.colorScheme.outline
+                                            idx < indexInUnit -> MaterialTheme.colorScheme.primary
+                                            idx == indexInUnit -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                            else -> MaterialTheme.colorScheme.surfaceContainerHighest
                                         }
                                     )
                             )
@@ -481,37 +478,33 @@ private fun SrsSessionContent(
                     if (totalUnits > 1) {
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(FdPrimaryLight)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 "${currentUnit + 1}/$totalUnits",
-                                fontFamily = OutfitFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                color = FdPrimary
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                         Spacer(Modifier.width(6.dp))
                     }
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (isDarkTheme) Color(0xFF3D2A1A) else FdOrangeLight)
+                            .clip(CircleShape)
+                            .background(TetradTheme.colors.accent.container)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
                             "🔥 $streak",
-                            fontFamily = OutfitFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
-                            color = if (isDarkTheme) Color(0xFFFFB347) else FdOrange
+                            style = MaterialTheme.typography.labelLarge,
+                            color = TetradTheme.colors.accent.onContainer
                         )
                     }
                     Spacer(Modifier.width(8.dp))
                 }
-                Divider(color = MaterialTheme.colorScheme.outline, thickness = 1.5.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             }
         }
 
@@ -536,8 +529,8 @@ private fun SrsSessionContent(
                         .fillMaxSize()
                         .background(
                             when {
-                                rightOpacity > 0.01f -> FdGreen.copy(alpha = (rightOpacity * 0.25f).coerceIn(0f, 1f))
-                                leftOpacity  > 0.01f -> FdRed.copy(alpha  = (leftOpacity  * 0.25f).coerceIn(0f, 1f))
+                                rightOpacity > 0.01f -> TetradTheme.colors.success.base.copy(alpha = (rightOpacity * 0.25f).coerceIn(0f, 1f))
+                                leftOpacity  > 0.01f -> TetradTheme.colors.danger.base.copy(alpha  = (leftOpacity  * 0.25f).coerceIn(0f, 1f))
                                 else -> Color.Transparent
                             }
                         )
@@ -561,9 +554,9 @@ private fun SrsSessionContent(
                                     .fillMaxSize()
                                     .offset(y = peekOffsetY)
                                     .graphicsLayer { scaleX = peekScale; scaleY = peekScale }
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(MaterialTheme.shapes.extraLarge)
                                     .background(MaterialTheme.colorScheme.surface)
-                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp)),
+                                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -639,24 +632,22 @@ private fun SrsSessionContent(
                             Box(
                                 Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(MaterialTheme.shapes.extraLarge)
                                     .background(MaterialTheme.colorScheme.surface)
-                                    .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp)),
+                                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                     Box(
                                         Modifier
-                                            .clip(RoundedCornerShape(6.dp))
-                                            .background(if (isDarkTheme) Color(0xFF3D3A1A) else FdPrimaryLight)
-                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primaryContainer)
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
                                     ) {
                                         Text(
                                             "${currentIndex + 1} / ${studyQueue.size}",
-                                            fontSize = 11.sp,
-                                            fontFamily = OutfitFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isDarkTheme) Color(0xFFD4AF37) else FdPrimary
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                     Spacer(Modifier.height(20.dp))
@@ -664,20 +655,17 @@ private fun SrsSessionContent(
                                         card.front,
                                         fontFamily = OutfitFamily,
                                         fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 30.sp,
+                                        fontSize = 32.sp,
                                         textAlign = TextAlign.Center,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
-                                    Spacer(Modifier.height(12.dp))
-                                    Box(
-                                        Modifier
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(FdPrimaryLight)
-                                            .clickable { onSpeak(card.front) }
-                                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                                    ) {
-                                        Text("🔊", fontSize = 16.sp)
-                                    }
+                                    Spacer(Modifier.height(Spacing.md))
+                                    TetradIconButton(
+                                        icon = Icons.Default.PlayArrow,
+                                        contentDescription = "Озвучить",
+                                        onClick = { onSpeak(card.front) },
+                                        variant = ButtonVariant.Primary
+                                    )
                                     if (!isFlipped) {
                                         Spacer(Modifier.height(12.dp))
                                         Text(
@@ -693,28 +681,28 @@ private fun SrsSessionContent(
                             Box(
                                 Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(if (isDarkTheme) Color(0xFF0F0F14) else MaterialTheme.colorScheme.onSurface)
+                                    .clip(MaterialTheme.shapes.extraLarge)
+                                    .background(MaterialTheme.colorScheme.primary)
                                     .graphicsLayer { rotationY = 180f },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                     Box(
                                         Modifier
-                                            .clip(RoundedCornerShape(6.dp))
-                                            .background(Color.White.copy(alpha = 0.12f))
-                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f))
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
                                     ) {
-                                        Text("Ответ", fontSize = 11.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.7f))
+                                        Text("Ответ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
                                     }
                                     Spacer(Modifier.height(20.dp))
                                     HtmlText(
                                         card.back,
                                         fontFamily = OutfitFamily,
                                         fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 28.sp,
+                                        fontSize = 30.sp,
                                         textAlign = TextAlign.Center,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }
@@ -733,7 +721,7 @@ private fun SrsSessionContent(
                         Text(
                             "✓",
                             fontSize = 38.sp,
-                            color = FdGreen.copy(alpha = rightOpacity),
+                            color = TetradTheme.colors.success.base.copy(alpha = rightOpacity),
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
@@ -741,7 +729,7 @@ private fun SrsSessionContent(
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp,
-                            color = FdGreen.copy(alpha = rightOpacity)
+                            color = TetradTheme.colors.success.base.copy(alpha = rightOpacity)
                         )
                     }
                 }
@@ -755,7 +743,7 @@ private fun SrsSessionContent(
                         Text(
                             "✕",
                             fontSize = 38.sp,
-                            color = FdRed.copy(alpha = leftOpacity),
+                            color = TetradTheme.colors.danger.base.copy(alpha = leftOpacity),
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
@@ -763,7 +751,7 @@ private fun SrsSessionContent(
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp,
-                            color = FdRed.copy(alpha = leftOpacity)
+                            color = TetradTheme.colors.danger.base.copy(alpha = leftOpacity)
                         )
                     }
                 }
@@ -777,51 +765,38 @@ private fun SrsSessionContent(
                     .padding(bottom = 28.dp)
             ) {
                 if (!isFlipped) {
-                    PressButton(
+                    TetradButton(
+                        text = "Показать ответ",
                         onClick = { isFlipped = true },
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowColor = MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text("Показать ответ", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
-                    }
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = ButtonVariant.Secondary
+                    )
                 } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PressButton(
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        TetradButton(
+                            text = "Не знал",
                             onClick = {
                                 onRateCard(card.id, 0)
                                 forgottenCards.add(card)
                                 isFlipped = false
                                 currentIndex++
                             },
-                            modifier = Modifier.weight(1f).height(56.dp),
-                            color = if (isDarkTheme) Color(0xFF3D1A1A) else FdRedLight,
-                            shadowColor = if (isDarkTheme) Color(0xFF5A1A1A) else FdRed.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("✕", fontSize = 18.sp, color = FdRed)
-                                Text("Не знал", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = FdRed)
-                            }
-                        }
-                        PressButton(
+                            modifier = Modifier.weight(1f),
+                            variant = ButtonVariant.Danger,
+                            leadingIcon = Icons.Default.Close
+                        )
+                        TetradButton(
+                            text = "Знал",
                             onClick = {
                                 correctCount++
                                 onRateCard(card.id, 2)
                                 isFlipped = false
                                 currentIndex++
                             },
-                            modifier = Modifier.weight(1f).height(56.dp),
-                            color = if (isDarkTheme) Color(0xFF1A3D1A) else FdGreenLight,
-                            shadowColor = if (isDarkTheme) Color(0xFF1A5A1A) else FdGreen.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("✓", fontSize = 18.sp, color = FdGreen)
-                                Text("Знал", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = FdGreen)
-                            }
-                        }
+                            modifier = Modifier.weight(1f),
+                            variant = ButtonVariant.Success,
+                            leadingIcon = Icons.Default.Check
+                        )
                     }
                 }
             }
@@ -868,8 +843,8 @@ private fun SrsSessionContent(
     ) {
         Box(
             Modifier
-                .clip(RoundedCornerShape(24.dp))
-                .background(FdPrimary)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.primary)
                 .padding(horizontal = 40.dp, vertical = 22.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -881,13 +856,13 @@ private fun SrsSessionContent(
                     fontFamily = OutfitFamily,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "${unitSizes.getOrElse(completedUnit) { 0 }} карточек",
                     fontSize = 13.sp,
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                     fontFamily = OutfitFamily
                 )
             }
@@ -907,6 +882,7 @@ private fun ReviewDoneInline(
     onPracticeForgotten: ((List<Card>) -> Unit)? = null,
     isDarkTheme: Boolean = LocalIsDarkTheme.current
 ) {
+    val onP = MaterialTheme.colorScheme.onPrimary
     androidx.compose.foundation.lazy.LazyColumn(
         Modifier
             .fillMaxSize()
@@ -921,13 +897,13 @@ private fun ReviewDoneInline(
             Spacer(Modifier.height(16.dp))
             Text(
                 if (remainingDue > 0) "Раунд завершён!" else "Сессия завершена!",
-                fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 26.sp, color = Color.White
+                fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 26.sp, color = onP
             )
             if (remainingDue > 0) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "Осталось ещё $remainingDue карточек",
-                    fontSize = 13.sp, color = Color.White.copy(alpha = 0.75f), fontFamily = OutfitFamily
+                    fontSize = 13.sp, color = onP.copy(alpha = 0.75f), fontFamily = OutfitFamily
                 )
             }
             Spacer(Modifier.height(24.dp))
@@ -947,9 +923,9 @@ private fun ReviewDoneInline(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFFCC2200).copy(alpha = 0.25f))
-                        .border(1.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.large)
+                        .background(onP.copy(alpha = 0.12f))
+                        .border(2.dp, onP.copy(alpha = 0.3f), MaterialTheme.shapes.large)
                         .padding(14.dp)
                 ) {
                     Column {
@@ -960,11 +936,11 @@ private fun ReviewDoneInline(
                                 Text(
                                     "Забытых слов: ${forgottenCards.size}",
                                     fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 15.sp, color = Color.White
+                                    fontSize = 15.sp, color = onP
                                 )
                                 Text(
                                     "Отработай их с упражнениями — так запомнишь",
-                                    fontSize = 11.sp, color = Color.White.copy(alpha = 0.8f)
+                                    fontSize = 11.sp, color = onP.copy(alpha = 0.8f)
                                 )
                             }
                         }
@@ -977,39 +953,33 @@ private fun ReviewDoneInline(
                             forgottenCards.take(5).forEach { card ->
                                 Box(
                                     Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.White.copy(alpha = 0.15f))
+                                        .clip(CircleShape)
+                                        .background(onP.copy(alpha = 0.15f))
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
-                                    Text(card.front, fontSize = 11.sp, color = Color.White, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
+                                    Text(card.front, fontSize = 11.sp, color = onP, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                                 }
                             }
                             if (forgottenCards.size > 5) {
                                 Box(
                                     Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.White.copy(alpha = 0.15f))
+                                        .clip(CircleShape)
+                                        .background(onP.copy(alpha = 0.15f))
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
-                                    Text("+${forgottenCards.size - 5}", fontSize = 11.sp, color = Color.White)
+                                    Text("+${forgottenCards.size - 5}", fontSize = 11.sp, color = onP)
                                 }
                             }
                         }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                PressButton(
+                TetradButton(
+                    text = "💪 Отработать ${forgottenCards.size} слов",
                     onClick = { onPracticeForgotten?.invoke(forgottenCards) },
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    color = Color.White,
-                    shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(
-                        "💪 Отработать ${forgottenCards.size} слов",
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FdPrimary
-                    )
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = ButtonVariant.Inverse
+                )
             }
         }
 
@@ -1020,50 +990,39 @@ private fun ReviewDoneInline(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(onP.copy(alpha = 0.12f))
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         "🧠 Мозгу нужен отдых — лучше вернись через 15 мин",
-                        fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 12.sp, color = onP.copy(alpha = 0.85f),
                         fontFamily = OutfitFamily, textAlign = TextAlign.Center
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                PressButton(
+                TetradButton(
+                    text = "Продолжить ($remainingDue)",
                     onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = Color.White,
-                    shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(
-                        "Продолжить ($remainingDue)",
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FdPrimary
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                PressButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = ButtonVariant.Inverse
+                )
+                Spacer(Modifier.height(Spacing.sm))
+                TetradButton(
+                    text = "Закончить",
                     onClick = onBack,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    color = Color.White.copy(alpha = 0.15f),
-                    shadowColor = Color.Transparent,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Закончить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = ButtonVariant.InverseOutline,
+                    size = ButtonSize.Medium
+                )
             } else {
-                PressButton(
+                TetradButton(
+                    text = "Готово",
                     onClick = onBack,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = Color.White,
-                    shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Готово", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FdPrimary)
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = ButtonVariant.Inverse
+                )
             }
         }
     }
@@ -1096,28 +1055,22 @@ private fun ForgottenPracticeSession(
 
     if (currentIndex >= practiceQueue.size) {
         // Practice done
+        val onP = MaterialTheme.colorScheme.onPrimary
         Column(
-            Modifier.fillMaxSize().background(FdPrimary).padding(28.dp),
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary).padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text("💪", fontSize = 52.sp)
             Spacer(Modifier.height(16.dp))
-            Text("Отработка завершена!", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color.White)
+            Text("Отработка завершена!", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 24.sp, color = onP)
             Spacer(Modifier.height(8.dp))
             Text(
                 "$correctCount из ${practiceQueue.size} верно",
-                fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f)
+                fontSize = 14.sp, color = onP.copy(alpha = 0.8f)
             )
-            Spacer(Modifier.height(32.dp))
-            PressButton(
-                onClick = onDone,
-                modifier = Modifier.width(200.dp).height(52.dp),
-                color = Color.White, shadowColor = FdPrimaryDark,
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text("Готово", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FdPrimary)
-            }
+            Spacer(Modifier.height(Spacing.xxl))
+            TetradButton("Готово", onDone, Modifier.width(220.dp), variant = ButtonVariant.Inverse)
         }
         return
     }
@@ -1158,35 +1111,35 @@ private fun ForgottenPracticeSession(
                     )
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (isDarkTheme) Color(0xFF3D2A1A) else FdOrangeLight)
+                            .clip(CircleShape)
+                            .background(TetradTheme.colors.accent.container)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Text("🔥 $streak", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                            color = if (isDarkTheme) Color(0xFFFFB347) else FdOrange)
+                        Text("🔥 $streak", style = MaterialTheme.typography.labelLarge,
+                            color = TetradTheme.colors.accent.onContainer)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 // Red progress bar
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)
                 ) {
                     val originalSize = forgottenCards.size
                     repeat(originalSize) { idx ->
                         Box(
-                            Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp))
+                            Modifier.weight(1f).height(10.dp).clip(CircleShape)
                                 .background(
                                     when {
-                                        idx < correctCount -> FdRed
-                                        idx == correctCount -> FdRed.copy(alpha = 0.4f)
-                                        else -> MaterialTheme.colorScheme.outline
+                                        idx < correctCount -> TetradTheme.colors.danger.base
+                                        idx == correctCount -> TetradTheme.colors.danger.base.copy(alpha = 0.35f)
+                                        else -> MaterialTheme.colorScheme.surfaceContainerHighest
                                     }
                                 )
                         )
                     }
                 }
-                Divider(color = MaterialTheme.colorScheme.outline, thickness = 1.5.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             }
         }
 
@@ -1211,17 +1164,18 @@ private fun ForgottenPracticeSession(
 
 @Composable
 private fun DoneStatBox(value: String, label: String, modifier: Modifier = Modifier) {
+    val onP = MaterialTheme.colorScheme.onPrimary
     Box(
         modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.15f))
-            .border(1.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
+            .background(onP.copy(alpha = 0.15f))
+            .border(1.5.dp, onP.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
             .padding(12.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Color.White)
-            Text(label, fontSize = 11.sp, color = Color.White.copy(alpha = 0.75f))
+            Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = onP)
+            Text(label, fontSize = 11.sp, color = onP.copy(alpha = 0.75f))
         }
     }
 }

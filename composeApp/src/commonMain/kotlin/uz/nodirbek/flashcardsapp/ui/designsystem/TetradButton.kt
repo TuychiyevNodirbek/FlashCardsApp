@@ -116,7 +116,11 @@ fun TactileSurface(
     }
 }
 
-enum class ButtonVariant { Primary, Accent, Secondary, Success, Danger, Xp, Tonal, Ghost }
+/**
+ * [Inverse] / [InverseOutline] are for buttons placed on a primary-coloured
+ * background (result screens): light face with primary text, or outlined.
+ */
+enum class ButtonVariant { Primary, Accent, Secondary, Success, Danger, Xp, Tonal, Ghost, Inverse, InverseOutline }
 
 enum class ButtonSize(val height: Dp, val fontSize: Int, val hPadding: Dp, val icon: Dp) {
     Large(Sizes.buttonLarge, 17, 24.dp, 22.dp),
@@ -136,6 +140,12 @@ private fun toneFor(variant: ButtonVariant): ToneColors {
         ButtonVariant.Secondary -> c.neutral
         ButtonVariant.Tonal -> c.primary.let { it.copy(base = it.container, onBase = it.onContainer) }
         ButtonVariant.Ghost -> c.primary.copy(base = Color.Transparent, onBase = MaterialTheme.colorScheme.primary)
+        ButtonVariant.Inverse -> c.primary.copy(base = MaterialTheme.colorScheme.onPrimary, onBase = MaterialTheme.colorScheme.primary)
+        ButtonVariant.InverseOutline -> c.primary.copy(
+            base = Color.Transparent,
+            onBase = MaterialTheme.colorScheme.onPrimary,
+            lip = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.45f),
+        )
     }
 }
 
@@ -156,10 +166,10 @@ fun TetradButton(
     loading: Boolean = false,
 ) {
     val tone = if (enabled) toneFor(variant) else TetradTheme.colors.disabled
-    val tactile = variant != ButtonVariant.Tonal && variant != ButtonVariant.Ghost
+    val tactile = variant != ButtonVariant.Tonal && variant != ButtonVariant.Ghost && variant != ButtonVariant.InverseOutline
     val lip = if (tactile && enabled) Sizes.lip else 0.dp
     val border = when {
-        variant == ButtonVariant.Secondary && enabled -> BorderStroke(2.dp, tone.lip)
+        (variant == ButtonVariant.Secondary || variant == ButtonVariant.InverseOutline) && enabled -> BorderStroke(2.dp, tone.lip)
         else -> null
     }
     TactileSurface(
