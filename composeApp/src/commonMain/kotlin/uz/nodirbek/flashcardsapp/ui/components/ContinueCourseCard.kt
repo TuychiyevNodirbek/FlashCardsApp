@@ -24,8 +24,7 @@ import androidx.compose.ui.unit.sp
 import uz.nodirbek.flashcardsapp.shared.data.repository.NextUnit
 import uz.nodirbek.flashcardsapp.shared.data.repository.UnitRepository
 import uz.nodirbek.flashcardsapp.ui.state.DeckWithStats
-import uz.nodirbek.flashcardsapp.ui.theme.FdPrimary
-import uz.nodirbek.flashcardsapp.ui.theme.FdPrimaryDark
+import uz.nodirbek.flashcardsapp.ui.theme.TetradTheme
 import uz.nodirbek.flashcardsapp.ui.theme.OutfitFamily
 
 /**
@@ -58,13 +57,13 @@ fun ContinueCourseCard(
         if (target.sectionName != null) append("${target.sectionName} · ")
         append("Юнит ${target.unitIndex + 1}")
     }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = MaterialTheme.shapes.large
     Row(
         modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(shape)
-            .background(FdPrimary)
+            .background(MaterialTheme.colorScheme.primary)
             .border(0.dp, Color.Transparent, shape)
             .clickable { onOpenUnit(target.deckId, target.unitIndex) }
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -91,11 +90,11 @@ fun ContinueCourseCard(
         Box(
             Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(Color.White),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = "Открыть юнит", tint = FdPrimaryDark)
+            Icon(Icons.Default.PlayArrow, contentDescription = "Открыть юнит", tint = TetradTheme.colors.primary.lip)
         }
     }
 }

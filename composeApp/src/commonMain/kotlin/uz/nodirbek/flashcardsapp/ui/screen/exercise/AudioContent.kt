@@ -1,6 +1,11 @@
 package uz.nodirbek.flashcardsapp.ui.screen.exercise
 
+import uz.nodirbek.flashcardsapp.ui.theme.Spacing
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -106,9 +111,9 @@ fun AudioContent(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
                         .padding(20.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -120,60 +125,36 @@ fun AudioContent(
                 }
             } else {
                 // Кнопка воспроизведения
-                Box(
-                    Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(FdPrimaryLight)
-                        .border(2.dp, FdPrimary.copy(alpha = 0.3f), CircleShape)
-                        .clickable { tts.speak(currentCard.front, ttsLang, ttsSpeed) },
-                    contentAlignment = Alignment.Center
+                TactileSurface(
+                    onClick = { tts.speak(currentCard.front, ttsLang, ttsSpeed) },
+                    modifier = Modifier.size(104.dp, 110.dp),
+                    color = TetradTheme.colors.primary.base,
+                    lipColor = TetradTheme.colors.primary.lip,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    lip = 6.dp
                 ) {
-                    Text("🔊", fontSize = 40.sp)
+                    Icon(Icons.Default.PlayArrow, "Прослушать ещё раз", tint = TetradTheme.colors.primary.onBase, modifier = Modifier.size(56.dp))
                 }
-                Spacer(Modifier.height(8.dp))
-                Text("Нажмите для повтора", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "Не могу слушать 🔇",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.clickable { audioDisabled = true }
-                )
+                Spacer(Modifier.height(Spacing.sm))
+                TetradButton("Не могу слушать", { audioDisabled = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
             }
 
             Spacer(Modifier.height(28.dp))
-            Text(
-                "Выберите перевод",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.height(10.dp))
-
-            options.forEach { option ->
-                val isSelected = selected == option
-                val isCorrect = option == currentCard.back
-                val bgColor = when {
-                    !revealed -> if (isSelected) FdPrimaryLight else MaterialTheme.colorScheme.surface
-                    isCorrect -> FdGreenLight
-                    isSelected && !isCorrect -> FdRedLight
-                    else -> MaterialTheme.colorScheme.surface
-                }
-                val borderColor = when {
-                    !revealed -> if (isSelected) FdPrimary else MaterialTheme.colorScheme.outline
-                    isCorrect -> FdGreen
-                    isSelected && !isCorrect -> FdRed
-                    else -> MaterialTheme.colorScheme.outline
-                }
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(bgColor)
-                        .border(2.dp, borderColor, RoundedCornerShape(12.dp))
-                        .clickable(enabled = !revealed) {
+            ExerciseHint("Выберите перевод")
+            Spacer(Modifier.height(Spacing.sm))
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                options.forEach { option ->
+                    val isSelected = selected == option
+                    val isCorrect = option == currentCard.back
+                    AnswerOption(
+                        text = option,
+                        state = when {
+                            !revealed -> if (isSelected) AnswerState.Selected else AnswerState.Idle
+                            isCorrect -> AnswerState.Correct
+                            isSelected -> AnswerState.Wrong
+                            else -> AnswerState.Dimmed
+                        },
+                        onClick = {
                             selected = option
                             revealed = true
                             val isRight = option == currentCard.back
@@ -182,28 +163,22 @@ fun AudioContent(
                                 if (isRight) correctCount++
                                 if (!isRight) errorQueue.addError(currentCard)
                             }
-                        }
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        option,
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        },
+                        enabled = !revealed
                     )
                 }
             }
 
             Spacer(Modifier.weight(1f))
             if (revealed) {
-                PressButton(
-                    onClick = { advance() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                val ok = selected == currentCard.back
+                FeedbackBanner(ok, if (ok) "Отлично!" else "Правильно: ${currentCard.back}")
+                Spacer(Modifier.height(Spacing.sm))
+                TetradButton(
+                    "Далее", { advance() }, Modifier.fillMaxWidth(),
+                    variant = if (ok) ButtonVariant.Success else ButtonVariant.Danger,
+                    trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
+                )
                 Spacer(Modifier.height(20.dp))
             }
         }

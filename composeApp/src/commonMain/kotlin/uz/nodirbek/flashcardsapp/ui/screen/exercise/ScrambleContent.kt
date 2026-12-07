@@ -3,6 +3,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen.exercise
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -200,9 +201,9 @@ fun ScrambleContent(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -217,21 +218,21 @@ fun ScrambleContent(
 
             // Строка ответа
             val answerBorder = when {
-                !revealed -> FdPrimary
-                isCorrect -> FdGreen
-                else -> FdRed
+                !revealed -> MaterialTheme.colorScheme.primary
+                isCorrect -> TetradTheme.colors.success.base
+                else -> TetradTheme.colors.danger.base
             }
             val answerBg = when {
                 !revealed -> MaterialTheme.colorScheme.surface
-                isCorrect -> FdGreenLight
-                else -> FdRedLight
+                isCorrect -> TetradTheme.colors.success.container
+                else -> TetradTheme.colors.danger.container
             }
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(answerBg)
-                    .border(2.dp, answerBorder, RoundedCornerShape(12.dp))
+                    .border(2.dp, answerBorder, MaterialTheme.shapes.medium)
                     .padding(vertical = 12.dp, horizontal = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -264,9 +265,9 @@ fun ScrambleContent(
                                         .padding(3.dp)
                                         .height(36.dp)
                                         .widthIn(min = tileMinWidthDp.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(FdPrimaryLight)
-                                        .border(1.5.dp, FdPrimary.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                        .clip(MaterialTheme.shapes.small)
+                                        .background(MaterialTheme.colorScheme.primaryContainer)
+                                        .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), MaterialTheme.shapes.small)
                                         .then(if (!revealed) Modifier.clickable { removeTile(currentSlot) } else Modifier)
                                         .padding(horizontal = 8.dp),
                                     contentAlignment = Alignment.Center
@@ -274,7 +275,7 @@ fun ScrambleContent(
                                     Text(
                                         pool[poolIdx].text.uppercase(),
                                         fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
-                                        fontSize = tileFontSp.sp, color = FdPrimary
+                                        fontSize = tileFontSp.sp, color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             } else {
@@ -283,9 +284,9 @@ fun ScrambleContent(
                                         .padding(3.dp)
                                         .height(36.dp)
                                         .width(emptySlotWidthDp.dp)
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(MaterialTheme.shapes.small)
                                         .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), MaterialTheme.shapes.small)
                                 )
                             }
                         }
@@ -298,7 +299,7 @@ fun ScrambleContent(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Правильно: ${currentCard.front}",
-                    fontSize = 13.sp, color = FdRed,
+                    fontSize = 13.sp, color = TetradTheme.colors.danger.base,
                     fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold
                 )
             }
@@ -313,34 +314,29 @@ fun ScrambleContent(
             ) {
                 pool.forEachIndexed { poolListIdx, tile ->
                     val inUse = poolListIdx in usedPoolIndices
-                    Box(
-                        Modifier
-                            .height(44.dp)
-                            .widthIn(min = 44.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (inUse) MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
-                                else MaterialTheme.colorScheme.surface
-                            )
-                            .border(
-                                1.5.dp,
-                                if (inUse) MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
-                                else MaterialTheme.colorScheme.outline,
-                                RoundedCornerShape(10.dp)
-                            )
-                            .then(
-                                if (!inUse && !revealed) Modifier.clickable { addTile(poolListIdx) }
-                                else Modifier
-                            )
-                            .padding(horizontal = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (!inUse) {
+                    if (inUse) {
+                        Box(
+                            Modifier.height(52.dp).widthIn(min = 48.dp)
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        )
+                    } else {
+                        TactileSurface(
+                            onClick = { addTile(poolListIdx) },
+                            modifier = Modifier.height(52.dp).widthIn(min = 48.dp),
+                            color = TetradTheme.colors.neutral.base,
+                            lipColor = TetradTheme.colors.neutral.lip,
+                            shape = MaterialTheme.shapes.medium,
+                            border = androidx.compose.foundation.BorderStroke(2.dp, TetradTheme.colors.neutral.lip),
+                            enabled = !revealed,
+                            haptic = false
+                        ) {
                             Text(
                                 tile.text.uppercase(),
                                 fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
                                 fontSize = poolFontSp.sp,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 12.dp)
                             )
                         }
                     }
@@ -350,22 +346,9 @@ fun ScrambleContent(
             Spacer(Modifier.weight(1f))
 
             if (!revealed) {
-                PressButton(
-                    onClick = { check() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp),
-                    enabled = canCheck
-                ) {
-                    Text("Проверить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Проверить", { check() }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary, enabled = canCheck)
             } else {
-                PressButton(
-                    onClick = { advance() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Далее", { advance() }, Modifier.fillMaxWidth(), variant = if (isCorrect) ButtonVariant.Success else ButtonVariant.Danger)
             }
             Spacer(Modifier.height(20.dp))
         }
