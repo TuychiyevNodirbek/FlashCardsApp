@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -1262,7 +1263,8 @@ private fun PrimaryButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 52.dp),
         color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-        shadowColor = if (enabled) FdPrimaryDark else FdPrimaryDark.copy(alpha = 0.3f),
+        // Тень — затемнённый primary темы, чтобы совпадать и с Dynamic Color.
+        shadowColor = lerp(MaterialTheme.colorScheme.primary, Color.Black, 0.3f).let { if (enabled) it else it.copy(alpha = 0.3f) },
         shape = RoundedCornerShape(14.dp),
         enabled = enabled && !loading
     ) {
