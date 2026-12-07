@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -84,7 +85,7 @@ fun AddWordBottomSheet(
                     .padding(vertical = 12.dp)
                     .width(40.dp)
                     .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(MaterialTheme.colorScheme.outline)
             )
         }
@@ -115,9 +116,9 @@ fun AddWordBottomSheet(
                     Box(
                         Modifier
                             .height(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(FdPrimaryLight)
-                            .border(1.dp, FdPrimary.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), MaterialTheme.shapes.small)
                             .clickable(enabled = !isImporting) {
                                 isImporting = true
                                 importError = null
@@ -127,15 +128,15 @@ fun AddWordBottomSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         if (isImporting) {
-                            CircularProgressIndicator(modifier = Modifier.size(14.dp), color = FdPrimary, strokeWidth = 2.dp)
+                            CircularProgressIndicator(modifier = Modifier.size(14.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
                         } else {
-                            Text("📂 Файл", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = FdPrimary)
+                            Text("📂 Файл", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     Box(
                         Modifier
                             .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center
                     ) {
@@ -154,16 +155,16 @@ fun AddWordBottomSheet(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(FdRedLight)
-                        .border(1.dp, FdRed.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.small)
+                        .background(TetradTheme.colors.danger.container)
+                        .border(1.dp, TetradTheme.colors.danger.base.copy(alpha = 0.3f), MaterialTheme.shapes.small)
                         .padding(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("⚠️", fontSize = 14.sp)
-                        Text(importError!!, fontSize = 12.sp, color = FdRed, modifier = Modifier.weight(1f))
+                        Text(importError!!, fontSize = 12.sp, color = TetradTheme.colors.danger.base, modifier = Modifier.weight(1f))
                         Box(Modifier.minimumInteractiveComponentSize().clickable(onClickLabel = "Закрыть") { importError = null }, contentAlignment = Alignment.Center) {
-                            Text("✕", fontSize = 12.sp, color = FdRed)
+                            Text("✕", fontSize = 12.sp, color = TetradTheme.colors.danger.base)
                         }
                     }
                 }
@@ -227,9 +228,9 @@ fun AddWordBottomSheet(
                         Modifier
                             .weight(1f)
                             .height(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                             .clickable {
                                 buildCard()?.let { card ->
                                     onSaveAndNext(card)
@@ -248,23 +249,9 @@ fun AddWordBottomSheet(
                         )
                     }
                 }
-                PressButton(
-                    onClick = { buildCard()?.let(onSave) },
-                    modifier = Modifier
+                TetradButton("Сохранить", { buildCard()?.let(onSave) }, Modifier
                         .weight(1f)
-                        .height(48.dp),
-                    color = FdPrimary,
-                    shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        "Сохранить",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = Color.White
-                    )
-                }
+                        , variant = ButtonVariant.Primary, size = ButtonSize.Medium)
             }
         }
     }
@@ -274,12 +261,12 @@ fun AddWordBottomSheet(
 private fun SubRowChip(label: String, isActive: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (isActive) FdPrimary else MaterialTheme.colorScheme.surfaceVariant)
+            .clip(MaterialTheme.shapes.small)
+            .background(if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 1.5.dp,
-                if (isActive) FdPrimaryDark else MaterialTheme.colorScheme.outline,
-                RoundedCornerShape(10.dp)
+                if (isActive) TetradTheme.colors.primary.lip else MaterialTheme.colorScheme.outline,
+                MaterialTheme.shapes.small
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -317,7 +304,7 @@ fun EditCardBottomSheet(
                     .padding(vertical = 12.dp)
                     .width(40.dp)
                     .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(MaterialTheme.colorScheme.outline)
             )
         }
@@ -345,7 +332,7 @@ fun EditCardBottomSheet(
                 Box(
                     Modifier
                         .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
@@ -377,9 +364,9 @@ fun EditCardBottomSheet(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(FdRedLight)
-                        .border(1.5.dp, FdRed.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(TetradTheme.colors.danger.container)
+                        .border(1.5.dp, TetradTheme.colors.danger.base.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
                         .padding(14.dp)
                 ) {
                     Column {
@@ -388,7 +375,7 @@ fun EditCardBottomSheet(
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = FdRed
+                            color = TetradTheme.colors.danger.base
                         )
                         Text("Это действие необратимо", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                         Spacer(Modifier.height(12.dp))
@@ -396,9 +383,9 @@ fun EditCardBottomSheet(
                             Box(
                                 Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                                     .clickable { showDeleteConfirm = false }
                                     .padding(10.dp),
                                 contentAlignment = Alignment.Center
@@ -408,9 +395,9 @@ fun EditCardBottomSheet(
                             Box(
                                 Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(FdRed)
-                                    .border(2.dp, FdRedDark, RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(TetradTheme.colors.danger.base)
+                                    .border(2.dp, TetradTheme.colors.danger.lip, MaterialTheme.shapes.small)
                                     .clickable { onDelete(card) }
                                     .padding(10.dp),
                                 contentAlignment = Alignment.Center
@@ -424,37 +411,22 @@ fun EditCardBottomSheet(
             }
 
             // Save button (full width)
-            PressButton(
-                onClick = {
+            TetradButton("Сохранить", {
                     if (front.isNotBlank() && back.isNotBlank()) {
                         onSave(card.copy(front = front.trim(), back = back.trim()))
                     }
-                },
-                modifier = Modifier
+                }, Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
-                color = FdPrimary,
-                shadowColor = FdPrimaryDark,
-                shape = RoundedCornerShape(12.dp),
-                enabled = front.isNotBlank() && back.isNotBlank()
-            ) {
-                Text(
-                    "Сохранить",
-                    fontFamily = OutfitFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = Color.White
-                )
-            }
+                    , variant = ButtonVariant.Primary, size = ButtonSize.Medium, enabled = front.isNotBlank() && back.isNotBlank())
 
             // Delete button
             if (!showDeleteConfirm) {
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(FdRedLight)
-                        .border(1.5.dp, FdRed.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(TetradTheme.colors.danger.container)
+                        .border(1.5.dp, TetradTheme.colors.danger.base.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
                         .clickable { showDeleteConfirm = true }
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
@@ -464,7 +436,7 @@ fun EditCardBottomSheet(
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = FdRed
+                        color = TetradTheme.colors.danger.base
                     )
                 }
             }
@@ -496,7 +468,7 @@ private fun SheetField(
             placeholder = { Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) },
             isError = isError,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.medium,
             textStyle = androidx.compose.material3.LocalTextStyle.current.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 14.sp
@@ -504,10 +476,10 @@ private fun SheetField(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                errorBorderColor = FdRed,
+                errorBorderColor = TetradTheme.colors.danger.base,
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                errorContainerColor = FdRedLight
+                errorContainerColor = TetradTheme.colors.danger.container
             ),
             singleLine = false,
             minLines = 2,
@@ -517,7 +489,7 @@ private fun SheetField(
             Text(
                 "Обязательное поле",
                 fontSize = 11.sp,
-                color = FdRed,
+                color = TetradTheme.colors.danger.base,
                 modifier = Modifier.padding(top = 3.dp, start = 4.dp)
             )
         }

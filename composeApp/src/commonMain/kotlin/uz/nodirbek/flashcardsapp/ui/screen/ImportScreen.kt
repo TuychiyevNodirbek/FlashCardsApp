@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import uz.nodirbek.flashcardsapp.analytics.Analytics
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import uz.nodirbek.flashcardsapp.analytics.AnalyticsEvents
 
 import androidx.compose.animation.AnimatedVisibility
@@ -193,14 +194,14 @@ fun ImportScreen(
                     Modifier
                         .fillMaxWidth()
                         .height(180.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(FdPrimaryLight)
-                        .border(2.dp, FdPrimary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f), MaterialTheme.shapes.large)
                         .clickable(enabled = !isLoading) { fileLauncher.launch() },
                     contentAlignment = Alignment.Center
                 ) {
                     if (isLoading) {
-                        CircularProgressIndicator(color = FdPrimary, modifier = Modifier.size(36.dp))
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("📂", fontSize = 40.sp)
@@ -210,7 +211,7 @@ fun ImportScreen(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = FdPrimary
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -224,21 +225,7 @@ fun ImportScreen(
             }
 
             item {
-                PressButton(
-                    onClick = onBrowseAnkiWeb,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowColor = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        "🌐 Найти колоды в AnkiWeb",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = FdPrimary
-                    )
-                }
+                TetradButton("🌐 Найти колоды в AnkiWeb", onBrowseAnkiWeb, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Medium)
             }
 
             // .md deck preview — shown after picking a deck .md file, before user confirms import
@@ -252,9 +239,9 @@ fun ImportScreen(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(FdPrimaryLight)
-                            .border(2.dp, FdPrimary.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                            .clip(MaterialTheme.shapes.large)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), MaterialTheme.shapes.large)
                             .padding(16.dp)
                     ) {
                         Column {
@@ -263,7 +250,7 @@ fun ImportScreen(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp,
-                                color = FdPrimary
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
@@ -308,9 +295,9 @@ fun ImportScreen(
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth().height(50.dp),
-                                    color = FdPrimary,
-                                    shadowColor = FdPrimaryDark,
-                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shadowColor = TetradTheme.colors.primary.lip,
+                                    shape = MaterialTheme.shapes.medium,
                                     enabled = !isLoading
                                 ) {
                                     Text(
@@ -321,21 +308,7 @@ fun ImportScreen(
                                         color = Color.White
                                     )
                                 }
-                                PressButton(
-                                    onClick = { fdeckPreview = null },
-                                    modifier = Modifier.fillMaxWidth().height(44.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    shadowColor = MaterialTheme.colorScheme.outline,
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text(
-                                        "Отмена",
-                                        fontFamily = OutfitFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                                TetradButton("Отмена", { fdeckPreview = null }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
                             }
                         }
                     }
@@ -350,9 +323,9 @@ fun ImportScreen(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(FdPrimaryLight)
-                            .border(2.dp, FdPrimary.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                            .clip(MaterialTheme.shapes.large)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), MaterialTheme.shapes.large)
                             .padding(16.dp)
                     ) {
                         Column {
@@ -361,7 +334,7 @@ fun ImportScreen(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp,
-                                color = FdPrimary
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
@@ -383,7 +356,7 @@ fun ImportScreen(
                                     Box(
                                         Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(MaterialTheme.shapes.small)
                                             .background(MaterialTheme.colorScheme.surface)
                                             .padding(10.dp)
                                     ) {
@@ -410,7 +383,7 @@ fun ImportScreen(
 
                             // Deck picker inside preview
                             Spacer(Modifier.height(16.dp))
-                            HorizontalDivider(color = FdPrimary.copy(alpha = 0.15f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 "В какую колоду?",
@@ -428,12 +401,12 @@ fun ImportScreen(
                                         Box(
                                             Modifier
                                                 .fillMaxWidth()
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(if (isSelected) FdPrimary else MaterialTheme.colorScheme.surface)
+                                                .clip(MaterialTheme.shapes.small)
+                                                .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
                                                 .border(
                                                     1.5.dp,
-                                                    if (isSelected) FdPrimary else MaterialTheme.colorScheme.outline,
-                                                    RoundedCornerShape(10.dp)
+                                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                                    MaterialTheme.shapes.small
                                                 )
                                                 .clickable {
                                                     selectedDeckId = if (isSelected) null else deckItem.deck.id
@@ -491,45 +464,22 @@ fun ImportScreen(
                                         colors = TextFieldDefaults.colors(
                                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                                             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                            focusedIndicatorColor = FdPrimary,
+                                            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                                             unfocusedIndicatorColor = MaterialTheme.colorScheme.outline
                                         )
                                     )
-                                    PressButton(
-                                        onClick = { ankiShowNewDeckField = false; ankiNewDeckName = "" },
-                                        modifier = Modifier.size(40.dp),
-                                        color = MaterialTheme.colorScheme.surface,
-                                        shadowColor = MaterialTheme.colorScheme.outline,
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Text("✕", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
+                                    TetradButton("✕", { ankiShowNewDeckField = false; ankiNewDeckName = "" }, Modifier.size(40.dp), variant = ButtonVariant.Secondary)
                                 }
                             } else {
-                                PressButton(
-                                    onClick = {
+                                TetradButton("+ Создать новую колоду", {
                                         ankiShowNewDeckField = true
                                         selectedDeckId = null
-                                    },
-                                    modifier = Modifier.fillMaxWidth().height(38.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    shadowColor = MaterialTheme.colorScheme.outline,
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        "+ Создать новую колоду",
-                                        fontFamily = OutfitFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp,
-                                        color = FdPrimary
-                                    )
-                                }
+                                    }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
                             }
 
                             Spacer(Modifier.height(16.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PressButton(
-                                    onClick = {
+                                TetradButton("Импортировать", {
                                         val today = RateCardUseCase.getTodayDate()
                                         val targetDeckId = if (ankiNewDeckName.isNotBlank()) {
                                             @OptIn(ExperimentalUuidApi::class)
@@ -537,7 +487,7 @@ fun ImportScreen(
                                             viewModel.addDeckWithId(newId, ankiNewDeckName.trim())
                                             newId
                                         } else {
-                                            selectedDeckId ?: return@PressButton
+                                            selectedDeckId ?: return@TetradButton
                                         }
                                         val cards = preview.cards.map { c ->
                                             @OptIn(ExperimentalUuidApi::class)
@@ -563,40 +513,12 @@ fun ImportScreen(
                                             delay(3000)
                                             showSuccessSnackbar = false
                                         }
-                                    },
-                                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                                    color = if (canImport) FdPrimary else FdPrimary.copy(alpha = 0.4f),
-                                    shadowColor = if (canImport) FdPrimaryDark else FdPrimaryDark.copy(alpha = 0.3f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    enabled = canImport
-                                ) {
-                                    Text(
-                                        "Импортировать",
-                                        fontFamily = OutfitFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
-                                        color = Color.White
-                                    )
-                                }
-                                PressButton(
-                                    onClick = {
+                                    }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary, size = ButtonSize.Medium, enabled = canImport)
+                                TetradButton("Отмена", {
                                         ankiPreview = null
                                         ankiNewDeckName = ""
                                         ankiShowNewDeckField = false
-                                    },
-                                    modifier = Modifier.fillMaxWidth().height(44.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    shadowColor = MaterialTheme.colorScheme.outline,
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text(
-                                        "Отмена",
-                                        fontFamily = OutfitFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                                    }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
                             }
                         }
                     }
@@ -608,9 +530,9 @@ fun ImportScreen(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                         .padding(16.dp)
                 ) {
                     Column {
@@ -632,7 +554,7 @@ fun ImportScreen(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(MaterialTheme.shapes.small)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(12.dp)
                         ) {
@@ -681,12 +603,12 @@ fun ImportScreen(
                                 Box(
                                     Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (isSelected) FdPrimaryLight else MaterialTheme.colorScheme.surface)
+                                        .clip(MaterialTheme.shapes.small)
+                                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
                                         .border(
                                             1.5.dp,
-                                            if (isSelected) FdPrimary else MaterialTheme.colorScheme.outline,
-                                            RoundedCornerShape(10.dp)
+                                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            MaterialTheme.shapes.small
                                         )
                                         .clickable { selectedDeckId = deck.deck.id }
                                         .padding(12.dp),
@@ -694,7 +616,7 @@ fun ImportScreen(
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (isSelected) {
-                                            Icon(Icons.Default.Check, null, tint = FdPrimary, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                             Spacer(Modifier.width(8.dp))
                                         }
                                         Column {
@@ -718,21 +640,7 @@ fun ImportScreen(
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    PressButton(
-                        onClick = { showCreateDeckDialog = true },
-                        modifier = Modifier.fillMaxWidth().height(40.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowColor = MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            "+ Новая колода",
-                            fontFamily = OutfitFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
-                            color = FdPrimary
-                        )
-                    }
+                    TetradButton("+ Новая колода", { showCreateDeckDialog = true }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
                 }
             }
 
@@ -742,9 +650,9 @@ fun ImportScreen(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(FdGreenLight)
-                            .border(1.5.dp, FdGreen.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(TetradTheme.colors.success.container)
+                            .border(1.5.dp, TetradTheme.colors.success.base.copy(alpha = 0.35f), MaterialTheme.shapes.medium)
                             .padding(16.dp)
                     ) {
                         Column {
@@ -753,7 +661,7 @@ fun ImportScreen(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 15.sp,
-                                color = FdGreenDark
+                                color = TetradTheme.colors.success.lip
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -762,21 +670,7 @@ fun ImportScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(Modifier.height(14.dp))
-                            PressButton(
-                                onClick = onBackClick,
-                                modifier = Modifier.fillMaxWidth().height(46.dp),
-                                color = FdGreen,
-                                shadowColor = FdGreenDark,
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(
-                                    "Готово",
-                                    fontFamily = OutfitFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp,
-                                    color = Color.White
-                                )
-                            }
+                            TetradButton("Готово", onBackClick, Modifier.fillMaxWidth(), variant = ButtonVariant.Success, size = ButtonSize.Medium)
                         }
                     }
                 }
@@ -787,9 +681,9 @@ fun ImportScreen(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(FdRedLight)
-                            .border(1.5.dp, FdRed.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(TetradTheme.colors.danger.container)
+                            .border(1.5.dp, TetradTheme.colors.danger.base.copy(alpha = 0.35f), MaterialTheme.shapes.medium)
                             .padding(16.dp)
                     ) {
                         Column {
@@ -798,7 +692,7 @@ fun ImportScreen(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp,
-                                color = FdRed
+                                color = TetradTheme.colors.danger.base
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(message, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -813,9 +707,9 @@ fun ImportScreen(
                     PressButton(
                         onClick = { fileLauncher.launch() },
                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                        color = FdPrimary,
-                        shadowColor = FdPrimaryDark,
-                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        shadowColor = TetradTheme.colors.primary.lip,
+                        shape = MaterialTheme.shapes.medium,
                         enabled = !isLoading && selectedDeckId != null
                     ) {
                         Text(
@@ -844,8 +738,8 @@ fun ImportScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFF1AA34A))
+                .clip(MaterialTheme.shapes.large)
+                .background(TetradTheme.colors.success.base)
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -889,36 +783,19 @@ fun ImportScreen(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                             unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
-                            focusedIndicatorColor = FdPrimary
+                            focusedIndicatorColor = MaterialTheme.colorScheme.primary
                         )
                     )
                     Spacer(Modifier.height(16.dp))
-                    PressButton(
-                        onClick = {
+                    TetradButton("Создать", {
                             if (newDeckName.isNotBlank()) {
                                 viewModel.addDeck(newDeckName)
                                 newDeckName = ""
                                 showCreateDeckDialog = false
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        color = FdPrimary,
-                        shadowColor = FdPrimaryDark,
-                        shape = RoundedCornerShape(12.dp),
-                        enabled = newDeckName.isNotBlank()
-                    ) {
-                        Text("Создать", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                    }
+                        }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary, size = ButtonSize.Medium, enabled = newDeckName.isNotBlank())
                     Spacer(Modifier.height(8.dp))
-                    PressButton(
-                        onClick = { showCreateDeckDialog = false },
-                        modifier = Modifier.fillMaxWidth().height(44.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowColor = MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Отмена", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                    }
+                    TetradButton("Отмена", { showCreateDeckDialog = false }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
                 }
             },
             confirmButton = {},
