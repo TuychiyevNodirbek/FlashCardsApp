@@ -40,8 +40,10 @@ class LessonEngine private constructor(
 
     val isFinished: Boolean get() = words.all { it.done }
 
-    /** Ответов на задания (без «знакомства»). */
-    val totalAnswers: Int get() = words.sumOf { it.answers }
+    /** Всех ответов на задания, включая повторы после ошибок (без «знакомства»). */
+    val answerCount: Int get() = words.sumOf { it.answers }
+    /** Разных заданий (слово × уровень) — знаменатель точности; повторы после ошибки его не раздувают. */
+    val totalAnswers: Int get() = words.sumOf { it.triedAt.size }
     /** Верных с первой попытки на каждом задании. */
     val correctAnswers: Int get() = words.sumOf { it.firstTryCorrect }
 

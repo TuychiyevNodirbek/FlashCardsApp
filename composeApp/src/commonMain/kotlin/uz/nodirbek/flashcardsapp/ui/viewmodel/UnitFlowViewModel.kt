@@ -106,7 +106,7 @@ class UnitFlowViewModel(
         val e = engine ?: return
         Analytics.log(
             AnalyticsEvents.UNIT_EXITED,
-            "unit" to unitIndex, "answers" to e.totalAnswers,
+            "unit" to unitIndex, "answers" to e.answerCount,
             "progress_pct" to (e.progress * 100).toInt(), "seconds" to elapsedSeconds()
         )
     }
@@ -162,7 +162,7 @@ class UnitFlowViewModel(
             }
             Analytics.log(
                 AnalyticsEvents.UNIT_LESSON_COMPLETE,
-                "unit" to unitIndex, "answers" to total, "correct" to correct,
+                "unit" to unitIndex, "answers" to e.answerCount, "tasks" to total, "correct" to correct,
                 "hard_words" to e.hardCardIds.size, "seconds" to elapsedSeconds()
             )
             _uiState.update { it.copy(correctAnswers = correct, totalAnswers = total, finished = true) }

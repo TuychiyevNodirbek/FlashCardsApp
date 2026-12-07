@@ -82,6 +82,17 @@ class LessonEngineTest {
     }
 
     @Test
+    fun retriesDoNotInflateAccuracyDenominator() {
+        val e = LessonEngine.start(listOf("a" to "apple", "b" to "banana"))
+        var failed = false
+        run(e) { t -> if (t.cardId == "a" && t.level == Level.CHOICE && !failed) { failed = true; false } else true }
+        // a: выбор (ошибка, потом верно) → средний шаг → письмо; b: выбор → письмо
+        assertEquals(5, e.totalAnswers)
+        assertEquals(6, e.answerCount)
+        assertEquals(4, e.correctAnswers)
+    }
+
+    @Test
     fun alwaysWrongStillFinishes() {
         val e = LessonEngine.start(cards)
         run(e) { false }
