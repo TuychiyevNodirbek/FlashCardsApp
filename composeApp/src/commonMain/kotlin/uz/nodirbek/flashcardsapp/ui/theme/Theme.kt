@@ -14,12 +14,12 @@ import androidx.compose.ui.graphics.Color
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
 private val LightColors = lightColorScheme(
-    primary         = FdPrimary,
+    primary         = FdPrimaryAA,
     onPrimary       = Color.White,
     primaryContainer = FdPrimaryLight,
-    secondary       = FdGreen,
+    secondary       = FdGreenAA,
     onSecondary     = Color.White,
-    tertiary        = FdPurple,
+    tertiary        = FdPurpleAA,
     onTertiary      = Color.White,
     background      = FdBackground,
     onBackground    = FdText,
@@ -28,7 +28,7 @@ private val LightColors = lightColorScheme(
     surfaceVariant  = FdSurface2,
     onSurfaceVariant = FdTextSub,
     outline         = FdBorder,
-    error           = FdRed,
+    error           = FdRedAA,
     onError         = Color.White
 )
 
@@ -37,9 +37,9 @@ private val DarkColors = darkColorScheme(
     onPrimary       = Color(0xFF1C1A17),  // dark text on light terracotta
     primaryContainer = Color(0xFF4A2A1C),
     secondary       = Color(0xFF4FD897),  // Lighter green for dark mode
-    onSecondary     = FdDarkText,
+    onSecondary     = Color(0xFF0D2A1B),  // 8.5:1 (was 1.46:1)
     tertiary        = Color(0xFFA78BFA),
-    onTertiary      = FdDarkText,
+    onTertiary      = Color(0xFF1E1440),  // 6.3:1 (was 2.19:1)
     background      = FdDarkBackground,
     onBackground    = FdDarkText,
     surface         = FdDarkSurface,
@@ -48,7 +48,7 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = FdDarkTextSub,
     outline         = FdDarkBorder,
     error           = Color(0xFFFF8F8F),
-    onError         = FdDarkText
+    onError         = Color(0xFF3D0A0A)   // 7.7:1 (was 1.76:1)
 )
 
 /**

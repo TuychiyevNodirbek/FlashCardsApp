@@ -162,7 +162,7 @@ fun AddWordBottomSheet(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("⚠️", fontSize = 14.sp)
                         Text(importError!!, fontSize = 12.sp, color = FdRed, modifier = Modifier.weight(1f))
-                        Box(Modifier.size(20.dp).clickable { importError = null }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.minimumInteractiveComponentSize().clickable(onClickLabel = "Закрыть") { importError = null }, contentAlignment = Alignment.Center) {
                             Text("✕", fontSize = 12.sp, color = FdRed)
                         }
                     }

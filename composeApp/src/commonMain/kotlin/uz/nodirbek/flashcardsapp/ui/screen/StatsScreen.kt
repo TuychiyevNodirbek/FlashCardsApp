@@ -366,7 +366,7 @@ fun StatsScreen(viewModel: HomeViewModel) {
                             "УДЕРЖАНИЕ (7 дн.)",
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(2.dp))
@@ -430,7 +430,7 @@ private fun MiniStatTile(value: String, label: String, color: Color, modifier: M
         Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 22.sp, color = color)
         Text(
             label,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp)
@@ -478,7 +478,7 @@ private fun RangeBarChart(stats: List<DailyStats>, showWeekdayLabels: Boolean, m
                         stats.size <= 31 -> if (idx % 5 == 0) day.date.takeLast(2) else ""
                         else -> ""
                     }
-                    Text(label, fontSize = 9.sp, color = labelColor, maxLines = 1)
+                    Text(label, fontSize = 11.sp, color = labelColor, maxLines = 1)
                 }
             }
         }
@@ -650,7 +650,7 @@ private fun MonthActivityCalendar(allStats: List<DailyStats>, modifier: Modifier
 
         // ── Легенда ───────────────────────────────────────────────────
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Меньше", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Меньше", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(4.dp))
             listOf(0f, 0.2f, 0.45f, 0.7f, 1f).forEach { alpha ->
                 Box(
@@ -661,7 +661,7 @@ private fun MonthActivityCalendar(allStats: List<DailyStats>, modifier: Modifier
                 )
                 Spacer(Modifier.width(2.dp))
             }
-            Text("Больше", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Больше", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

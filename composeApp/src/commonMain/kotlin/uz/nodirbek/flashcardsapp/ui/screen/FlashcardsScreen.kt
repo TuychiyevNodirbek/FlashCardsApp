@@ -192,7 +192,7 @@ fun FlashcardsContent(
                                         .background(if (isDarkTheme) Color(0xFF3D3A1A) else FdPrimaryLight)
                                         .padding(horizontal = 12.dp, vertical = 4.dp)
                                 ) {
-                                    Text("ЛИЦО", fontSize = 10.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
+                                    Text("ЛИЦО", fontSize = 11.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
                                         color = if (isDarkTheme) Color(0xFFD4AF37) else FdPrimary)
                                 }
                                 Spacer(Modifier.height(20.dp))
@@ -224,7 +224,7 @@ fun FlashcardsContent(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                 Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
-                                    Text("ОБОРОТ", fontSize = 10.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f))
+                                    Text("ОБОРОТ", fontSize = 11.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f))
                                 }
                                 Spacer(Modifier.height(20.dp))
                                 Text(card.back, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp,

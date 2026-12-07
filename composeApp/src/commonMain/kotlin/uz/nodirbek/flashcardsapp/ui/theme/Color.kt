@@ -8,7 +8,7 @@ val FdBackground   = Color(0xFFFAF7F2)
 val FdSurface      = Color(0xFFFFFDF9)
 val FdSurface2     = Color(0xFFF3EEE6)
 val FdText         = Color(0xFF2B2620)
-val FdTextSub      = Color(0xFF7A7064)
+val FdTextSub      = Color(0xFF6B6157)  // 5.2:1 on surface2 (was 7A7064, 4.2:1)
 val FdBorder       = Color(0xFFE6DED2)
 
 val FdPrimary      = Color(0xFFC2562E)
@@ -29,6 +29,13 @@ val FdOrangeLight  = Color(0xFFFFF4E5)
 
 val FdPurple       = Color(0xFF8F6CF6)
 val FdPurpleDark   = Color(0xFF6A4FCC)
+
+// Contrast-safe fills for light-mode M3 roles (white text ≥ 4.5:1).
+// Fd* accents above stay bright because screens still use them in both modes.
+val FdPrimaryAA    = Color(0xFFB54C25)  // 5.2:1
+val FdGreenAA      = Color(0xFF177F4B)  // 5.0:1
+val FdRedAA        = Color(0xFFD63A3A)  // 4.6:1
+val FdPurpleAA     = Color(0xFF6A4FCC)  // 5.9:1
 
 // Dark mode (updated for contrast 4.5:1+)
 val FdDarkBackground  = Color(0xFF1C1A17)

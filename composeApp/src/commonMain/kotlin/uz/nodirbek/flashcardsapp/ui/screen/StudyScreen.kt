@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
@@ -198,7 +200,7 @@ fun StudyScreen(
                 allDeckCards = uiState.cards.filter { it.deckId == deckId },
                 streak = uiState.streak,
                 isDarkTheme = isDarkTheme,
-                onRateCard = { cardId, q -> viewModel.rateCard(cardId, q) },
+                onRateCardRaw = { cardId, q -> viewModel.rateCard(cardId, q) },
                 onDone = onBackClick
             )
         } else if (sessionCards.isEmpty()) {
@@ -228,7 +230,7 @@ fun StudyScreen(
                 studyQueue = studyQueue,
                 streak = uiState.streak,
                 remainingDue = remainingAfterSession,
-                onRateCard = { cardId, quality ->
+                onRateCardRaw = { cardId, quality ->
                     answeredInSession++
                     viewModel.rateCard(cardId, quality)
                 },
@@ -340,7 +342,7 @@ private fun SrsSessionContent(
     studyQueue: androidx.compose.runtime.snapshots.SnapshotStateList<StudyItem>,
     streak: Int,
     remainingDue: Int = 0,
-    onRateCard: (String, Int) -> Unit,
+    onRateCardRaw: (String, Int) -> Unit,
     onBack: () -> Unit,
     onDone: (Int, Float, Int) -> Unit,
     onContinue: () -> Unit = {},
@@ -348,6 +350,7 @@ private fun SrsSessionContent(
     isDarkTheme: Boolean = LocalIsDarkTheme.current,
     onSpeak: (String) -> Unit = {}
 ) {
+    val onRateCard = rememberHapticRate(onRateCardRaw)
     var currentIndex by remember { mutableIntStateOf(0) }
     var isFlipped by remember { mutableStateOf(false) }
     var correctCount by remember { mutableIntStateOf(0) }
@@ -1074,9 +1077,10 @@ private fun ForgottenPracticeSession(
     allDeckCards: List<Card>,
     streak: Int,
     isDarkTheme: Boolean,
-    onRateCard: (String, Int) -> Unit,
+    onRateCardRaw: (String, Int) -> Unit,
     onDone: () -> Unit
 ) {
+    val onRateCard = rememberHapticRate(onRateCardRaw)
     val exerciseHistory = remember { mutableStateListOf<ExerciseType>() }
     val practiceQueue = remember {
         val queue = mutableStateListOf<StudyItem>()
@@ -1218,6 +1222,20 @@ private fun DoneStatBox(value: String, label: String, modifier: Modifier = Modif
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Color.White)
             Text(label, fontSize = 11.sp, color = Color.White.copy(alpha = 0.75f))
+        }
+    }
+}
+
+
+/** Wraps a rate callback with haptic feedback: confirm on correct (q > 0), reject on wrong. */
+@Composable
+private fun rememberHapticRate(rate: (String, Int) -> Unit): (String, Int) -> Unit {
+    val haptic = LocalHapticFeedback.current
+    val current by rememberUpdatedState(rate)
+    return remember(haptic) {
+        { id, q ->
+            haptic.performHapticFeedback(if (q > 0) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+            current(id, q)
         }
     }
 }

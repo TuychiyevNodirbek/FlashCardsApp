@@ -149,7 +149,7 @@ private fun ForgettingCardItem(item: GetForgettingEdgeCardsUseCase.ForgettingEdg
                         .border(1.dp, urgencyColor.copy(alpha = 0.4f), CircleShape)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text(urgencyLabel, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = urgencyColor)
+                    Text(urgencyLabel, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = urgencyColor)
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(

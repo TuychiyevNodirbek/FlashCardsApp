@@ -363,7 +363,7 @@ private fun UnitNode(
                     if (unit.completed) {
                         Text(
                             "${(unit.bestAccuracy * 100).toInt()}%",
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White
                         )
                     }
                 }
@@ -381,7 +381,7 @@ private fun UnitNode(
                 ) {
                     Text(
                         "${unit.completedSteps}/6",
-                        fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White
                     )
                 }
             }

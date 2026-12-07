@@ -480,7 +480,7 @@ private fun PracticeTabContent(
                     ) {
                         Text(
                             "$dueCount",
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
