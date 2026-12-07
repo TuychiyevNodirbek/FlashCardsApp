@@ -276,7 +276,7 @@ private fun SubRowChip(label: String, isActive: Boolean, onClick: () -> Unit) {
             fontFamily = OutfitFamily,
             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
             fontSize = 12.sp,
-            color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurface,
+            color = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
     }
@@ -402,7 +402,7 @@ fun EditCardBottomSheet(
                                     .padding(10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("Удалить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White)
+                                Text("Удалить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TetradTheme.colors.danger.onBase)
                             }
                         }
                     }

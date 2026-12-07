@@ -75,13 +75,13 @@ fun ContinueCourseCard(
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 18.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimary
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 "${course.deck.name} · $where",
                 fontSize = 13.sp,
-                color = Color.White.copy(alpha = 0.85f),
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -91,7 +91,7 @@ fun ContinueCourseCard(
             Modifier
                 .size(44.dp)
                 .clip(MaterialTheme.shapes.medium)
-                .background(Color.White),
+                .background(MaterialTheme.colorScheme.onPrimary),
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = "Открыть юнит", tint = TetradTheme.colors.primary.lip)

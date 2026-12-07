@@ -305,7 +305,7 @@ fun ImportScreen(
                                         fontFamily = OutfitFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                                 TetradButton("Отмена", { fdeckPreview = null }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
@@ -418,7 +418,7 @@ fun ImportScreen(
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 if (isSelected) {
-                                                    Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
                                                 }
                                                 Text(
@@ -426,13 +426,13 @@ fun ImportScreen(
                                                     fontFamily = OutfitFamily,
                                                     fontWeight = FontWeight.SemiBold,
                                                     fontSize = 13.sp,
-                                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+                                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Spacer(Modifier.weight(1f))
                                                 Text(
                                                     "${deckItem.totalCards} карт.",
                                                     fontSize = 11.sp,
-                                                    color = if (isSelected) Color.White.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                         }
@@ -717,7 +717,7 @@ fun ImportScreen(
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = if (selectedDeckId != null) Color.White else Color.White.copy(alpha = 0.5f)
+                            color = if (selectedDeckId != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
                         )
                     }
                 }
@@ -751,14 +751,14 @@ fun ImportScreen(
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = Color.White
+                        color = TetradTheme.colors.success.onBase
                     )
                     Text(
                         "Добавлено $importedCount карточек",
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.85f)
+                        color = TetradTheme.colors.success.onBase.copy(alpha = 0.85f)
                     )
                 }
             }

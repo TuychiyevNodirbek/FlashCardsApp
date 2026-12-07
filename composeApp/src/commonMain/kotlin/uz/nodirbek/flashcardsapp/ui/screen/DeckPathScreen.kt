@@ -216,7 +216,7 @@ private fun ReviewNode(dueCount: Int, onClick: () -> Unit) {
             Text(
                 "Повторение · $dueCount слов",
                 fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                color = Color.White
+                color = TetradTheme.colors.accent.onBase
             )
         }
     }
@@ -335,12 +335,16 @@ private fun UnitNode(
                         },
                         fontSize = if (unit.locked) 20.sp else 24.sp,
                         fontWeight = FontWeight.Black,
-                        color = if (unit.locked) MaterialTheme.colorScheme.onSurfaceVariant else Color.White
+                        color = when {
+                            unit.locked -> MaterialTheme.colorScheme.onSurfaceVariant
+                            unit.completed -> TetradTheme.colors.success.onBase
+                            else -> MaterialTheme.colorScheme.onPrimary
+                        }
                     )
                     if (unit.completed) {
                         Text(
                             "${(unit.bestAccuracy * 100).toInt()}%",
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TetradTheme.colors.success.onBase
                         )
                     }
                 }
@@ -358,7 +362,7 @@ private fun UnitNode(
                 ) {
                     Text(
                         "${unit.completedSteps}/6",
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TetradTheme.colors.accent.onBase
                     )
                 }
             }

@@ -394,7 +394,7 @@ fun HomeScreen(
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
     }
@@ -494,12 +494,12 @@ private fun homeBanners(
         style = BannerStyle.Promo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary),
         action = BannerAction(
             label = "Вперёд",
-            color = Color.White,
-            shadowColor = Color.White.copy(alpha = 0.45f),
+            color = TetradTheme.colors.accent.onBase,
+            shadowColor = TetradTheme.colors.accent.onBase.copy(alpha = 0.45f),
             textColor = TetradTheme.colors.primary.lip,
             onClick = onStartReview
         ),
-        leading = { BannerEmojiBadge("⭐", Color.White.copy(alpha = 0.22f)) }
+        leading = { BannerEmojiBadge("⭐", TetradTheme.colors.accent.onBase.copy(alpha = 0.22f)) }
     )
 
     // ── Промо: готовые колоды ─────────────────────────────────────

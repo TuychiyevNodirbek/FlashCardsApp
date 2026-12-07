@@ -177,7 +177,7 @@ fun DeckScreen(
                                     fontFamily = OutfitFamily,
                                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
                                     fontSize = 13.sp,
-                                    color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -400,7 +400,7 @@ private fun WordsTabContent(
                             fontFamily = OutfitFamily,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                             fontSize = 12.sp,
-                            color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurface
+                            color = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -485,7 +485,7 @@ private fun PracticeTabContent(
                             "$dueCount",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = TetradTheme.colors.danger.onBase
                         )
                     }
                 }

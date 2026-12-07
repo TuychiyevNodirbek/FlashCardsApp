@@ -258,7 +258,7 @@ fun FlashcardsContent(
                 ) {
                     Text(
                         if (currentPage < displayCards.size - 1) "Вперёд →" else "Готово",
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White
+                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }
