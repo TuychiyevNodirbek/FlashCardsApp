@@ -3,6 +3,7 @@ package uz.nodirbek.flashcardsapp.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,7 +54,8 @@ private val TTS_LANGS = listOf(
 fun SettingsScreen(
     viewModel: HomeViewModel,
     onBackClick: () -> Unit = {},
-    onNavigateToDeleted: () -> Unit = {}
+    onNavigateToDeleted: () -> Unit = {},
+    onOpenDesignSystem: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val notificationScheduler = rememberReminderScheduler()
@@ -353,7 +355,12 @@ fun SettingsScreen(
             // App version
             item {
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(onClick = {}, onLongClick = onOpenDesignSystem),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text("FlashCards App v2.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
             }

@@ -7,6 +7,7 @@ sealed class Screen(val route: String) {
     object Stats : Screen("stats")
     object Library : Screen("library")
     object Settings : Screen("settings")
+    object DesignSystem : Screen("design-system")
 
     // ── Deck detail ───────────────────────────────────────────────────
     object Deck : Screen("deck/{deckId}") {

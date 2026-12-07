@@ -141,8 +141,14 @@ fun NavGraph(
                 SettingsScreen(
                     viewModel = homeViewModel,
                     onBackClick = { navController.popBackStack() },
-                    onNavigateToDeleted = { navController.navigate(Screen.RecentlyDeleted.route) }
+                    onNavigateToDeleted = { navController.navigate(Screen.RecentlyDeleted.route) },
+                    onOpenDesignSystem = { navController.navigate(Screen.DesignSystem.route) }
                 )
+            }
+
+            // ── Design-system gallery (dev: long-press app version in Settings) ──
+            composable(Screen.DesignSystem.route) {
+                uz.nodirbek.flashcardsapp.ui.designsystem.DesignSystemGallery(onBack = { navController.popBackStack() })
             }
 
             // ── Deck detail ──────────────────────────────────────────────
