@@ -35,6 +35,8 @@ fun UnitResultScreen(
     hasNextUnit: Boolean,
     /** Название следующей части курса, если следующий юнит — уже в ней. */
     nextSectionName: String? = null,
+    /** Слова с ошибками в уроке (лицевая сторона → перевод) — уйдут на повторение раньше. */
+    hardWords: List<Pair<String, String>> = emptyList(),
     onBackToUnits: () -> Unit,
     onNextUnit: () -> Unit
 ) {
@@ -109,6 +111,25 @@ fun UnitResultScreen(
                         fontSize = 16.sp,
                         color = xpText
                     )
+                }
+            }
+
+            if (hardWords.isNotEmpty()) {
+                Spacer(Modifier.height(20.dp))
+                val onBg = if (isPerfect) Color.White else MaterialTheme.colorScheme.onSurface
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(if (isPerfect) Color.White.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface)
+                        .padding(14.dp)
+                ) {
+                    Text(
+                        "Сложные слова — повторим раньше",
+                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = onBg
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    hardWords.take(5).forEach { (front, back) ->
+                        Text("$front — $back", fontSize = 14.sp, color = onBg.copy(alpha = 0.85f), maxLines = 1)
+                    }
                 }
             }
 
