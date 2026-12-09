@@ -12,13 +12,14 @@ private val provider = GoogleFont.Provider(
     certificates = R.array.com_google_android_gms_fonts_certs
 )
 
+// Brand display face = Onest (Cyrillic-first). Symbol name kept to avoid touching 300+ call sites.
 actual val OutfitFamily: FontFamily = FontFamily(
-    Font(GoogleFont("Outfit"), provider, FontWeight.Normal),
-    Font(GoogleFont("Outfit"), provider, FontWeight.Medium),
-    Font(GoogleFont("Outfit"), provider, FontWeight.SemiBold),
-    Font(GoogleFont("Outfit"), provider, FontWeight.Bold),
-    Font(GoogleFont("Outfit"), provider, FontWeight.ExtraBold),
-    Font(GoogleFont("Outfit"), provider, FontWeight.Black)
+    Font(GoogleFont("Onest"), provider, FontWeight.Normal),
+    Font(GoogleFont("Onest"), provider, FontWeight.Medium),
+    Font(GoogleFont("Onest"), provider, FontWeight.SemiBold),
+    Font(GoogleFont("Onest"), provider, FontWeight.Bold),
+    Font(GoogleFont("Onest"), provider, FontWeight.ExtraBold),
+    Font(GoogleFont("Onest"), provider, FontWeight.Black)
 )
 
 actual val InterFamily: FontFamily = FontFamily(

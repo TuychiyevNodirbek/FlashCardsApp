@@ -141,8 +141,8 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(FdPrimary)
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(MaterialTheme.colorScheme.primary)
                             .padding(16.dp)
                     ) {
                         Text(
@@ -150,7 +150,7 @@ fun StatsScreen(viewModel: HomeViewModel) {
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
                         )
                         Spacer(Modifier.height(4.dp))
                         Text("${uiState.streak} 🔥", fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 34.sp, color = Color.White)
@@ -161,9 +161,9 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.surface)
-                            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                             .padding(16.dp)
                     ) {
                         Text(
@@ -196,8 +196,8 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFFFFF3B0))
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(TetradTheme.colors.xp.container)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -210,12 +210,12 @@ fun StatsScreen(viewModel: HomeViewModel) {
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 16.sp,
-                                color = Color(0xFFA07800)
+                                color = TetradTheme.colors.xp.onContainer
                             )
                             Text(
                                 "${uiState.xp} XP всего",
                                 fontSize = 12.sp,
-                                color = Color(0xFFA07800).copy(alpha = 0.75f)
+                                color = TetradTheme.colors.xp.onContainer.copy(alpha = 0.75f)
                             )
                         }
                         Spacer(Modifier.height(6.dp))
@@ -224,15 +224,15 @@ fun StatsScreen(viewModel: HomeViewModel) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
-                                .clip(RoundedCornerShape(50)),
-                            color = Color(0xFFE6A000),
-                            trackColor = Color(0xFFE6A000).copy(alpha = 0.25f)
+                                .clip(CircleShape),
+                            color = TetradTheme.colors.xp.lip,
+                            trackColor = TetradTheme.colors.xp.lip.copy(alpha = 0.25f)
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
                             "$xpInLevel / 100 XP до следующего уровня",
                             fontSize = 11.sp,
-                            color = Color(0xFFA07800).copy(alpha = 0.7f)
+                            color = TetradTheme.colors.xp.onContainer.copy(alpha = 0.7f)
                         )
                     }
                 }
@@ -245,9 +245,9 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                         .padding(16.dp)
                 ) {
                     Row(
@@ -264,21 +264,21 @@ fun StatsScreen(viewModel: HomeViewModel) {
                         )
                         Row(
                             Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                .clip(MaterialTheme.shapes.small)
+                                .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                         ) {
                             StatsRange.values().forEach { r ->
                                 val sel = range == r
                                 Box(
                                     Modifier
-                                        .background(if (sel) FdPrimary else Color.Transparent)
+                                        .background(if (sel) MaterialTheme.colorScheme.primary else Color.Transparent)
                                         .clickable { range = r }
                                         .padding(horizontal = 9.dp, vertical = 5.dp)
                                 ) {
                                     Text(
                                         r.label,
                                         fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                                        color = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -304,9 +304,9 @@ fun StatsScreen(viewModel: HomeViewModel) {
                         .padding(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MiniStatTile("$learnedCount", "выучено", FdPrimary, Modifier.weight(1f))
+                    MiniStatTile("$learnedCount", "выучено", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
                     MiniStatTile("$inProgressCount", "в работе", MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
-                    MiniStatTile("$accuracy%", "точность", FdGreen, Modifier.weight(1f))
+                    MiniStatTile("$accuracy%", "точность", TetradTheme.colors.success.base, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -330,17 +330,17 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     prev7Retention < 0 -> {
                         retentionLabel = "$last7Retention%"
                         trendText = "первые данные"
-                        trendColor = FdPrimary
+                        trendColor = MaterialTheme.colorScheme.primary
                     }
                     last7Retention > prev7Retention -> {
                         retentionLabel = "$last7Retention%"
                         trendText = "↑ +${last7Retention - prev7Retention}% vs прошлой неделе"
-                        trendColor = FdGreen
+                        trendColor = TetradTheme.colors.success.base
                     }
                     last7Retention < prev7Retention -> {
                         retentionLabel = "$last7Retention%"
                         trendText = "↓ ${last7Retention - prev7Retention}% vs прошлой неделе"
-                        trendColor = FdRed
+                        trendColor = TetradTheme.colors.danger.base
                     }
                     else -> {
                         retentionLabel = "$last7Retention%"
@@ -353,9 +353,9 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -366,7 +366,7 @@ fun StatsScreen(viewModel: HomeViewModel) {
                             "УДЕРЖАНИЕ (7 дн.)",
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(2.dp))
@@ -395,9 +395,9 @@ fun StatsScreen(viewModel: HomeViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                         .padding(16.dp)
                 ) {
                     Text(
@@ -421,16 +421,16 @@ fun StatsScreen(viewModel: HomeViewModel) {
 private fun MiniStatTile(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
             .padding(vertical = 14.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 22.sp, color = color)
         Text(
             label,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp)
@@ -442,6 +442,7 @@ private fun MiniStatTile(value: String, label: String, color: Color, modifier: M
 private fun RangeBarChart(stats: List<DailyStats>, showWeekdayLabels: Boolean, modifier: Modifier = Modifier) {
     val maxCount = (stats.maxOfOrNull { it.reviewCount } ?: 0).coerceAtLeast(1)
     val emptyColor = MaterialTheme.colorScheme.outline
+    val barColor = MaterialTheme.colorScheme.primary
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val weekdays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
@@ -456,7 +457,7 @@ private fun RangeBarChart(stats: List<DailyStats>, showWeekdayLabels: Boolean, m
                     val h = if (day.reviewCount == 0) 2.dp.toPx()
                     else (day.reviewCount.toFloat() / maxCount * size.height).coerceAtLeast(2.dp.toPx())
                     drawRoundRect(
-                        color = if (day.reviewCount == 0) emptyColor else FdPrimary,
+                        color = if (day.reviewCount == 0) emptyColor else barColor,
                         topLeft = Offset(0f, size.height - h),
                         size = Size(size.width, h),
                         cornerRadius = CornerRadius(3.dp.toPx())
@@ -478,7 +479,7 @@ private fun RangeBarChart(stats: List<DailyStats>, showWeekdayLabels: Boolean, m
                         stats.size <= 31 -> if (idx % 5 == 0) day.date.takeLast(2) else ""
                         else -> ""
                     }
-                    Text(label, fontSize = 9.sp, color = labelColor, maxLines = 1)
+                    Text(label, fontSize = 11.sp, color = labelColor, maxLines = 1)
                 }
             }
         }
@@ -585,10 +586,10 @@ private fun MonthActivityCalendar(allStats: List<DailyStats>, modifier: Modifier
                     val bgColor = when {
                         intensity < 0f -> Color.Transparent
                         intensity == 0f -> emptyCellColor
-                        intensity < 0.25f -> FdPrimary.copy(alpha = 0.2f)
-                        intensity < 0.5f -> FdPrimary.copy(alpha = 0.4f)
-                        intensity < 0.75f -> FdPrimary.copy(alpha = 0.65f)
-                        else -> FdPrimary
+                        intensity < 0.25f -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                        intensity < 0.5f -> MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                        intensity < 0.75f -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+                        else -> MaterialTheme.colorScheme.primary
                     }
 
                     val isToday = date == today
@@ -600,7 +601,7 @@ private fun MonthActivityCalendar(allStats: List<DailyStats>, modifier: Modifier
                             .clip(CircleShape)
                             .background(bgColor)
                             .then(
-                                if (isToday) Modifier.border(1.5.dp, FdPrimary, CircleShape)
+                                if (isToday) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape)
                                 else Modifier
                             ),
                         contentAlignment = Alignment.Center
@@ -650,18 +651,18 @@ private fun MonthActivityCalendar(allStats: List<DailyStats>, modifier: Modifier
 
         // ── Легенда ───────────────────────────────────────────────────
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Меньше", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Меньше", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(4.dp))
             listOf(0f, 0.2f, 0.45f, 0.7f, 1f).forEach { alpha ->
                 Box(
                     Modifier
                         .size(10.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(if (alpha == 0f) emptyCellColor else FdPrimary.copy(alpha = alpha))
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(if (alpha == 0f) emptyCellColor else MaterialTheme.colorScheme.primary.copy(alpha = alpha))
                 )
                 Spacer(Modifier.width(2.dp))
             }
-            Text("Больше", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Больше", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

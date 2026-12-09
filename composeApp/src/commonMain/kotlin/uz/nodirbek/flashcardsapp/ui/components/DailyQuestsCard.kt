@@ -36,7 +36,7 @@ fun DailyQuestsCard(dailyQuests: DailyQuests, modifier: Modifier = Modifier) {
     val p = progress ?: return
     var expanded by rememberSaveable { mutableStateOf(false) }
     val doneCount = p.quests.count { it.completed }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = MaterialTheme.shapes.medium
     Column(
         modifier
             .fillMaxWidth()
@@ -84,7 +84,7 @@ private fun QuestRow(q: Quest) {
             Spacer(Modifier.height(4.dp))
             LinearProgressIndicator(
                 progress = { q.fraction },
-                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 drawStopIndicator = {}

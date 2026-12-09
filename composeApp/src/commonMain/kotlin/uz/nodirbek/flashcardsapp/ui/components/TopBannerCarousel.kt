@@ -147,7 +147,7 @@ fun TopBannerCarousel(
 @Composable
 private fun BannerCard(banner: HomeBanner, modifier: Modifier = Modifier) {
     val style = banner.style
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.large
     val titleColor = when (style) {
         is BannerStyle.Promo -> Color.White
         BannerStyle.Surface -> MaterialTheme.colorScheme.onSurface
@@ -214,7 +214,7 @@ private fun BannerCard(banner: HomeBanner, modifier: Modifier = Modifier) {
                     modifier = Modifier.height(40.dp),
                     color = action.color,
                     shadowColor = action.shadowColor,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = MaterialTheme.shapes.medium
                 ) {
                     Text(
                         action.label,
@@ -261,7 +261,7 @@ fun BannerEmojiBadge(emoji: String, bgColor: Color, onClick: (() -> Unit)? = nul
     Box(
         Modifier
             .size(BannerLeadingSize)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(bgColor)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center

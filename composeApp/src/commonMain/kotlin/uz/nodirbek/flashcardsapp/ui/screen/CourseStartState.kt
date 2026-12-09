@@ -104,7 +104,7 @@ fun CourseStartState(
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable(enabled = !isAdding) {
                     scope.launch {
@@ -158,7 +158,7 @@ fun CourseStartState(
 /** Плашка «Не знаю свой уровень» → тест на уровень. Используется и в библиотеке. */
 @Composable
 fun PlacementBanner(enabled: Boolean = true, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         Modifier
             .fillMaxWidth()
@@ -186,7 +186,7 @@ fun PlacementBanner(enabled: Boolean = true, onClick: () -> Unit) {
 
 @Composable
 private fun LangChip(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = MaterialTheme.shapes.small
     Box(
         Modifier
             .clip(shape)
@@ -211,7 +211,7 @@ private fun LangChip(label: String, selected: Boolean, enabled: Boolean, onClick
 
 @Composable
 private fun LevelRow(deck: BuiltInDeck, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         Modifier
             .fillMaxWidth()
@@ -229,7 +229,7 @@ private fun LevelRow(deck: BuiltInDeck, selected: Boolean, enabled: Boolean, onC
         Box(
             Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -263,7 +263,7 @@ private fun SecondaryLink(text: String, enabled: Boolean, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.primary,
         textAlign = TextAlign.Center,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(MaterialTheme.shapes.small)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 6.dp)
     )

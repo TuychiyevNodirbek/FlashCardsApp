@@ -3,6 +3,7 @@ package uz.nodirbek.flashcardsapp.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,13 +54,15 @@ private val TTS_LANGS = listOf(
 fun SettingsScreen(
     viewModel: HomeViewModel,
     onBackClick: () -> Unit = {},
-    onNavigateToDeleted: () -> Unit = {}
+    onNavigateToDeleted: () -> Unit = {},
+    onOpenDesignSystem: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val notificationScheduler = rememberReminderScheduler()
     var showResetConfirm by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     val snackbar = rememberSnackbarState()
+    val snackPrimary = MaterialTheme.colorScheme.primary
     val scope = rememberCoroutineScope()
 
     val permissionState = rememberNotificationPermissionState()
@@ -89,9 +92,9 @@ fun SettingsScreen(
                 SectionLabel("ТЕМА")
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                 ) {
                     listOf("light" to "Светлая", "dark" to "Тёмная", "system" to "Система").forEach { (value, label) ->
                         val sel = uiState.theme == value
@@ -182,7 +185,7 @@ fun SettingsScreen(
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = FdGreen,
+                                checkedTrackColor = TetradTheme.colors.success.base,
                                 uncheckedThumbColor = Color.White,
                                 uncheckedTrackColor = MaterialTheme.colorScheme.outline
                             )
@@ -198,43 +201,43 @@ fun SettingsScreen(
                             Spacer(Modifier.height(6.dp))
                             Row(
                                 Modifier.fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
+                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                                     .clickable { showTimePicker = true }
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("🕐", fontSize = 18.sp)
                                 Spacer(Modifier.width(10.dp))
-                                Text(uiState.reminderTime, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = FdPrimary)
+                                Text(uiState.reminderTime, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
                             }
                             if (!permissionGranted) {
                                 Spacer(Modifier.height(10.dp))
                                 Column(
                                     Modifier.fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(FdOrangeLight)
-                                        .border(1.5.dp, FdOrange.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                        .clip(MaterialTheme.shapes.small)
+                                        .background(TetradTheme.colors.accent.container)
+                                        .border(1.5.dp, TetradTheme.colors.accent.base.copy(alpha = 0.35f), MaterialTheme.shapes.small)
                                         .padding(12.dp)
                                 ) {
-                                    Text("⚠️ Уведомления не разрешены", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = FdOrange)
+                                    Text("⚠️ Уведомления не разрешены", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TetradTheme.colors.accent.base)
                                     Spacer(Modifier.height(6.dp))
                                     Box(
-                                        Modifier.clip(RoundedCornerShape(8.dp))
-                                            .background(FdOrange)
+                                        Modifier.clip(MaterialTheme.shapes.small)
+                                            .background(TetradTheme.colors.accent.base)
                                             .clickable { permissionState.request() }
                                             .padding(horizontal = 14.dp, vertical = 8.dp)
                                     ) {
-                                        Text("Разрешить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White)
+                                        Text("Разрешить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = TetradTheme.colors.accent.onBase)
                                     }
                                 }
                             } else {
                                 Spacer(Modifier.height(8.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Check, null, tint = FdGreen, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Default.Check, null, tint = TetradTheme.colors.success.base, modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Уведомления включены", fontSize = 12.sp, color = FdGreen)
+                                    Text("Уведомления включены", fontSize = 12.sp, color = TetradTheme.colors.success.base)
                                 }
                             }
                         }
@@ -279,8 +282,8 @@ fun SettingsScreen(
                             valueRange = 0.5f..2f,
                             steps = 5,
                             colors = SliderDefaults.colors(
-                                thumbColor = FdPrimary,
-                                activeTrackColor = FdPrimary,
+                                thumbColor = MaterialTheme.colorScheme.primary,
+                                activeTrackColor = MaterialTheme.colorScheme.primary,
                                 inactiveTrackColor = MaterialTheme.colorScheme.outline
                             )
                         )
@@ -308,11 +311,11 @@ fun SettingsScreen(
                         if (deletedCount > 0) {
                             Box(
                                 Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(FdRedLight)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(TetradTheme.colors.danger.container)
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
-                                Text("$deletedCount", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = FdRed)
+                                Text("$deletedCount", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = TetradTheme.colors.danger.base)
                             }
                         }
                     }
@@ -320,13 +323,13 @@ fun SettingsScreen(
                 Spacer(Modifier.height(14.dp))
                 Box(Modifier.padding(horizontal = 14.dp)) {
                     Box(
-                        Modifier.clip(RoundedCornerShape(10.dp))
-                            .background(FdRedLight)
-                            .border(1.5.dp, FdRed.copy(alpha = 0.2f), RoundedCornerShape(10.dp))
+                        Modifier.clip(MaterialTheme.shapes.small)
+                            .background(TetradTheme.colors.danger.container)
+                            .border(1.5.dp, TetradTheme.colors.danger.base.copy(alpha = 0.2f), MaterialTheme.shapes.small)
                             .clickable { showResetConfirm = true }
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        Text("🗑  Сбросить прогресс", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = FdRed)
+                        Text("🗑  Сбросить прогресс", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TetradTheme.colors.danger.base)
                     }
                 }
             }
@@ -343,7 +346,7 @@ fun SettingsScreen(
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     )
@@ -353,7 +356,12 @@ fun SettingsScreen(
             // App version
             item {
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(onClick = {}, onLongClick = onOpenDesignSystem),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text("FlashCards App v2.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
             }
@@ -370,8 +378,8 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     viewModel.resetProgress()
                     showResetConfirm = false
-                    scope.launch { snackbar.show(SnackbarData("Прогресс сброшен", icon = "🔄", color = FdPrimary)) }
-                }) { Text("Сбросить", color = FdRed, fontWeight = FontWeight.Bold) }
+                    scope.launch { snackbar.show(SnackbarData("Прогресс сброшен", icon = "🔄", color = snackPrimary)) }
+                }) { Text("Сбросить", color = TetradTheme.colors.danger.base, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { showResetConfirm = false }) { Text("Отмена", color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -398,9 +406,9 @@ private fun SectionLabel(text: String) {
 private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
     ) { content() }
 }
 
@@ -417,7 +425,7 @@ private fun NumberSettingRow(label: String, value: Int, onCommit: (Int) -> Unit)
                 text.toIntOrNull()?.let(onCommit)
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(10.dp),
+            shape = MaterialTheme.shapes.small,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             textStyle = LocalTextStyle.current.copy(
@@ -427,7 +435,7 @@ private fun NumberSettingRow(label: String, value: Int, onCommit: (Int) -> Unit)
                 fontWeight = FontWeight.Bold
             ),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = FdPrimary,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
@@ -442,9 +450,9 @@ private fun TtsLangSelector(selected: String, onSelect: (String) -> Unit) {
     Box {
         Row(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                 .clickable { expanded = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically

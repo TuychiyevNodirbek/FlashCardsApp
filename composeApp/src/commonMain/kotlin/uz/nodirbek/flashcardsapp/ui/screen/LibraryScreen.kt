@@ -166,7 +166,7 @@ private fun SectionTitle(title: String, subtitle: String?) {
 
 @Composable
 private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         Modifier
             .fillMaxWidth()
@@ -178,7 +178,7 @@ private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () 
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+            Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
             if (deck.shelf == Shelf.LEVELS) {
@@ -206,7 +206,7 @@ private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () 
                 Spacer(Modifier.height(4.dp))
                 LinearProgressIndicator(
                     progress = { progress.fraction },
-                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
@@ -220,7 +220,7 @@ private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () 
                 Text("Открыть", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
             }
         } else {
-            Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(10.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.small) {
                 Text(
                     "Добавить",
                     fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimary,
@@ -233,7 +233,7 @@ private fun CourseRow(deck: BuiltInDeck, progress: CourseProgress?, onClick: () 
 
 @Composable
 private fun SourceRow(emoji: String, title: String, subtitle: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         Modifier
             .fillMaxWidth()
@@ -245,7 +245,7 @@ private fun SourceRow(emoji: String, title: String, subtitle: String, onClick: (
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+            Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) { Text(emoji, fontSize = 20.sp) }
         Spacer(Modifier.width(12.dp))
@@ -336,7 +336,7 @@ private fun CoursePreviewSheet(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(6.dp))
-            val shape = RoundedCornerShape(12.dp)
+            val shape = MaterialTheme.shapes.medium
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -366,7 +366,7 @@ private fun CoursePreviewSheet(
                 onClick = { onConfirm(selected) },
                 enabled = !isImporting,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.medium
             ) {
                 if (isImporting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 else Text("Добавить курс", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -385,7 +385,7 @@ private fun LibrarySearchField(query: String, onQueryChange: (String) -> Unit) {
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         placeholder = { Text("Курс, тема или слово", maxLines = 1) },
         leadingIcon = { Icon(Icons.Default.Search, null) },
         trailingIcon = {
@@ -427,7 +427,7 @@ private fun SearchResults(query: String, wordIndex: List<WordHit>?, onOpen: (Bui
     Spacer(Modifier.height(6.dp))
     SectionTitle("Слова", if (hits.isEmpty()) "Ничего не нашлось" else "Нажмите, чтобы открыть курс со словом")
     hits.forEach { h ->
-        val shape = RoundedCornerShape(12.dp)
+        val shape = MaterialTheme.shapes.medium
         Column(
             Modifier
                 .fillMaxWidth()

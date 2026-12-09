@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -82,16 +83,18 @@ fun DeckScreen(
     var showAddSubRowDialog by remember { mutableStateOf(false) }
     var managingSubRow by remember { mutableStateOf<Deck?>(null) }
     val snackbar = rememberSnackbarState()
+    val snackDanger = TetradTheme.colors.danger.base
+    val snackSuccess = TetradTheme.colors.success.base
     val scope = rememberCoroutineScope()
 
     val subRowImportLauncher = rememberCardImportLauncher { result ->
         when (result) {
             is CardParseResult.Success -> {
                 viewModel.addCards(result.cards)
-                scope.launch { snackbar.show(SnackbarData("Импортировано ${result.cards.size} карточек", icon = "✅", color = FdGreen)) }
+                scope.launch { snackbar.show(SnackbarData("Импортировано ${result.cards.size} карточек", icon = "✅", color = snackSuccess)) }
             }
             is CardParseResult.Error -> {
-                scope.launch { snackbar.show(SnackbarData(result.message, icon = "⚠️", color = FdRed)) }
+                scope.launch { snackbar.show(SnackbarData(result.message, icon = "⚠️", color = snackDanger)) }
             }
         }
     }
@@ -132,7 +135,7 @@ fun DeckScreen(
                             Modifier
                                 .width(4.dp)
                                 .height(20.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(MaterialTheme.shapes.extraSmall)
                                 .background(indicatorColor)
                         )
                         Spacer(Modifier.width(10.dp))
@@ -145,7 +148,7 @@ fun DeckScreen(
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = { showAddCardSheet = true }) {
-                            Icon(Icons.Default.Add, null, tint = FdPrimary)
+                            Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                     // Сегментированный переключатель табов
@@ -153,7 +156,7 @@ fun DeckScreen(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 14.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.background)
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -163,8 +166,8 @@ fun DeckScreen(
                             Box(
                                 Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(9.dp))
-                                    .background(if (isActive) FdPrimary else Color.Transparent)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(if (isActive) MaterialTheme.colorScheme.primary else Color.Transparent)
                                     .clickable { activeTab = tab }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -174,7 +177,7 @@ fun DeckScreen(
                                     fontFamily = OutfitFamily,
                                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
                                     fontSize = 13.sp,
-                                    color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -199,7 +202,7 @@ fun DeckScreen(
                         scope.launch {
                             unitRepository.deleteUnit(unitDeckId, unitIndex)
                             snackbar.show(
-                                SnackbarData("Юнит удалён · вернуть можно в настройках", icon = "🗑️", color = FdRed)
+                                SnackbarData("Юнит удалён · вернуть можно в настройках", icon = "🗑️", color = snackDanger)
                             )
                         }
                     }
@@ -231,20 +234,22 @@ fun DeckScreen(
         AddWordBottomSheet(
             deckId = deckId,
             subRows = subRows,
+            existingCardCount = deckCards.size,
+            existingFronts = remember(deckCards) { deckCards.mapTo(HashSet()) { it.front } },
             onDismiss = { showAddCardSheet = false },
             onSave = { card ->
                 viewModel.addCard(card)
                 showAddCardSheet = false
-                scope.launch { snackbar.show(SnackbarData("Карточка добавлена", icon = "✅", color = FdGreen)) }
+                scope.launch { snackbar.show(SnackbarData("Карточка добавлена", icon = "✅", color = snackSuccess)) }
             },
             onSaveAndNext = { card ->
                 viewModel.addCard(card)
-                scope.launch { snackbar.show(SnackbarData("Карточка добавлена", icon = "✅", color = FdGreen)) }
+                scope.launch { snackbar.show(SnackbarData("Карточка добавлена", icon = "✅", color = snackSuccess)) }
             },
             onSaveMultiple = { cards ->
                 viewModel.addCards(cards)
                 showAddCardSheet = false
-                scope.launch { snackbar.show(SnackbarData("Импортировано ${cards.size} карточек", icon = "✅", color = FdGreen)) }
+                scope.launch { snackbar.show(SnackbarData("Импортировано ${cards.size} карточек", icon = "✅", color = snackSuccess)) }
             }
         )
     }
@@ -260,7 +265,7 @@ fun DeckScreen(
             onDelete = { toDelete ->
                 viewModel.deleteCard(toDelete)
                 editingCard = null
-                scope.launch { snackbar.show(SnackbarData("Карточка удалена", icon = "🗑️", color = FdRed)) }
+                scope.launch { snackbar.show(SnackbarData("Карточка удалена", icon = "🗑️", color = snackDanger)) }
             }
         )
     }
@@ -293,7 +298,7 @@ fun DeckScreen(
                 val name = subRow.name
                 viewModel.deleteDeck(subRow)
                 managingSubRow = null
-                scope.launch { snackbar.show(SnackbarData("«$name» удалена", icon = "🗑️", color = FdRed)) }
+                scope.launch { snackbar.show(SnackbarData("«$name» удалена", icon = "🗑️", color = snackDanger)) }
             }
         )
     }
@@ -328,12 +333,12 @@ private fun WordsTabContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 StatPill("${deckWithStats?.totalCards ?: 0}", "Всего", MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f))
-                StatPill("${deckWithStats?.newCards ?: 0}", "Новых", FdPrimary, Modifier.weight(1f))
-                StatPill("${deckWithStats?.dueCards ?: 0}", "На повтор", FdOrange, Modifier.weight(1f))
+                StatPill("${deckWithStats?.newCards ?: 0}", "Новых", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                StatPill("${deckWithStats?.dueCards ?: 0}", "На повтор", TetradTheme.colors.accent.base, Modifier.weight(1f))
                 StatPill(
                     "${((deckWithStats?.totalCards ?: 0) - (deckWithStats?.newCards ?: 0) - (deckWithStats?.dueCards ?: 0)).coerceAtLeast(0)}",
                     "Изучено",
-                    FdGreen,
+                    TetradTheme.colors.success.base,
                     Modifier.weight(1f)
                 )
             }
@@ -347,9 +352,9 @@ private fun WordsTabContent(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 10.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(FdOrangeLight)
-                        .border(1.5.dp, FdOrange.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.small)
+                        .background(TetradTheme.colors.accent.container)
+                        .border(1.5.dp, TetradTheme.colors.accent.base.copy(alpha = 0.4f), MaterialTheme.shapes.small)
                         .clickable(onClick = onNavigateToForgetting)
                         .padding(12.dp)
                 ) {
@@ -361,10 +366,10 @@ private fun WordsTabContent(
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = FdOrangeDark,
+                            color = TetradTheme.colors.accent.lip,
                             modifier = Modifier.weight(1f)
                         )
-                        Text("›", fontSize = 16.sp, color = FdOrange)
+                        Text("›", fontSize = 16.sp, color = TetradTheme.colors.accent.base)
                     }
                 }
             }
@@ -387,8 +392,8 @@ private fun WordsTabContent(
                     Box(
                         Modifier
                             .clip(CircleShape)
-                            .background(if (isActive) FdPrimary else MaterialTheme.colorScheme.surface)
-                            .border(1.5.dp, if (isActive) FdPrimaryDark else MaterialTheme.colorScheme.outline, CircleShape)
+                            .background(if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                            .border(1.5.dp, if (isActive) TetradTheme.colors.primary.lip else MaterialTheme.colorScheme.outline, CircleShape)
                             .clickable { onFilterChange(filter) }
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                     ) {
@@ -397,7 +402,7 @@ private fun WordsTabContent(
                             fontFamily = OutfitFamily,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                             fontSize = 12.sp,
-                            color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurface
+                            color = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -457,14 +462,14 @@ private fun PracticeTabContent(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StudyModeBtn(
                 label = "Карточки", emoji = "🃏",
-                color = FdGreen, shadowColor = FdGreenDark,
+                color = TetradTheme.colors.success.base, shadowColor = TetradTheme.colors.success.lip,
                 modifier = Modifier.weight(1f),
                 onClick = onFlashcards
             )
             Box(Modifier.weight(1f)) {
                 StudyModeBtn(
                     label = "Учить SRS", emoji = "🔄",
-                    color = FdPrimary, shadowColor = FdPrimaryDark,
+                    color = MaterialTheme.colorScheme.primary, shadowColor = TetradTheme.colors.primary.lip,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onSrs
                 )
@@ -475,14 +480,14 @@ private fun PracticeTabContent(
                             .offset(x = 4.dp, y = (-4).dp)
                             .size(20.dp)
                             .clip(CircleShape)
-                            .background(FdRed),
+                            .background(TetradTheme.colors.danger.base),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             "$dueCount",
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = TetradTheme.colors.danger.onBase
                         )
                     }
                 }
@@ -491,13 +496,13 @@ private fun PracticeTabContent(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StudyModeBtn(
                 label = "Тест", emoji = "✏️",
-                color = FdOrange, shadowColor = FdOrangeDark,
+                color = TetradTheme.colors.accent.base, shadowColor = TetradTheme.colors.accent.lip,
                 modifier = Modifier.weight(1f),
                 onClick = onTest
             )
             StudyModeBtn(
                 label = "Match", emoji = "🎯",
-                color = FdPurple, shadowColor = FdPurpleDark,
+                color = MaterialTheme.colorScheme.tertiary, shadowColor = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.weight(1f),
                 onClick = onMatch
             )
@@ -541,9 +546,9 @@ private fun AddSubRowDialog(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(FdPrimaryLight)
-                            .border(1.dp, FdPrimary.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), MaterialTheme.shapes.small)
                             .clickable(enabled = name.isNotBlank()) {
                                 if (name.isNotBlank()) onCreateAndImport(name.trim(), selectedColor)
                             }
@@ -555,7 +560,7 @@ private fun AddSubRowDialog(
                             fontFamily = OutfitFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = if (name.isNotBlank()) FdPrimary else FdPrimary.copy(alpha = 0.4f)
+                            color = if (name.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                         )
                     }
                 }
@@ -565,7 +570,7 @@ private fun AddSubRowDialog(
             TextButton(
                 onClick = { if (name.isNotBlank()) onCreate(name.trim(), selectedColor) },
                 enabled = name.isNotBlank()
-            ) { Text("Создать", fontWeight = FontWeight.Bold, color = FdPrimary) }
+            ) { Text("Создать", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
@@ -618,37 +623,14 @@ private fun SubRowManageSheet(
             Spacer(Modifier.height(18.dp))
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PressButton(
-                    onClick = onMoveUp,
-                    modifier = Modifier.weight(1f).height(44.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shadowColor = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(10.dp)
-                ) { Text("↑ Выше", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface) }
-                PressButton(
-                    onClick = onMoveDown,
-                    modifier = Modifier.weight(1f).height(44.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shadowColor = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(10.dp)
-                ) { Text("↓ Ниже", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface) }
+                TetradButton("↑ Выше", onMoveUp, Modifier.weight(1f), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
+                TetradButton("↓ Ниже", onMoveDown, Modifier.weight(1f), variant = ButtonVariant.Secondary, size = ButtonSize.Small)
             }
             Spacer(Modifier.height(10.dp))
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PressButton(
-                    onClick = { showDeleteConfirm = true },
-                    modifier = Modifier.weight(1f).height(46.dp),
-                    color = FdRed.copy(alpha = 0.12f),
-                    shadowColor = FdRed.copy(alpha = 0.35f),
-                    shape = RoundedCornerShape(10.dp)
-                ) { Text("Удалить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = FdRed) }
-                PressButton(
-                    onClick = { if (name.isNotBlank()) onRename(name.trim()) },
-                    modifier = Modifier.weight(1f).height(46.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(10.dp)
-                ) { Text("Сохранить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White) }
+                TetradButton("Удалить", { showDeleteConfirm = true }, Modifier.weight(1f), variant = ButtonVariant.Danger, size = ButtonSize.Medium)
+                TetradButton("Сохранить", { if (name.isNotBlank()) onRename(name.trim()) }, Modifier.weight(1f), variant = ButtonVariant.Primary, size = ButtonSize.Medium)
             }
         }
     }
@@ -661,7 +643,7 @@ private fun SubRowManageSheet(
             text = { Text("Все слова темы «${subRow.name}» будут удалены безвозвратно.") },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDelete() }) {
-                    Text("Удалить", fontWeight = FontWeight.Bold, color = FdRed)
+                    Text("Удалить", fontWeight = FontWeight.Bold, color = TetradTheme.colors.danger.base)
                 }
             },
             dismissButton = {
@@ -717,7 +699,7 @@ private fun StudyModeBtn(
         modifier = modifier.height(58.dp),
         color = color,
         shadowColor = shadowColor,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         shadowDp = 4.dp
     ) {
         Column(
@@ -750,7 +732,7 @@ private fun CardListItem(card: Card, todayDate: String, onLongClick: () -> Unit 
                 HtmlText(card.back, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
             }
             Spacer(Modifier.width(8.dp))
-            val badgeColor = when { isNew -> FdPrimary; isDue -> FdOrange; else -> FdGreen }
+            val badgeColor = when { isNew -> MaterialTheme.colorScheme.primary; isDue -> TetradTheme.colors.accent.base; else -> TetradTheme.colors.success.base }
             val badgeLabel = when { isNew -> "Новая"; isDue -> "Сейчас"; else -> "✓" }
             Box(
                 Modifier

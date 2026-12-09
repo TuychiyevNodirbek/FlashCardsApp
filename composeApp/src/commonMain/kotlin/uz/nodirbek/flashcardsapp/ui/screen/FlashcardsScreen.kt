@@ -1,6 +1,8 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.animation.core.animateFloatAsState
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,10 +87,7 @@ fun FlashcardsContent(
                 Spacer(Modifier.height(8.dp))
                 Text("Добавьте карточки в колоду", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(24.dp))
-                PressButton(onClick = onBackClick, modifier = Modifier.width(160.dp).height(48.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(12.dp)) {
-                    Text("Назад", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Назад", onBackClick, Modifier.width(160.dp), variant = ButtonVariant.Primary, size = ButtonSize.Medium)
             }
         }
         return
@@ -115,8 +114,8 @@ fun FlashcardsContent(
                         )
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                .clip(MaterialTheme.shapes.small)
+                                .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                                 .clickable {
                                     displayCards = cards.shuffled()
                                     coroutineScope.launch { pagerState.scrollToPage(0) }
@@ -131,7 +130,7 @@ fun FlashcardsContent(
                     LinearProgressIndicator(
                         progress = if (displayCards.isNotEmpty()) (currentPage + 1f) / displayCards.size else 0f,
                         modifier = Modifier.fillMaxWidth(),
-                        color = FdPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.outline
                     )
                 }
@@ -181,33 +180,30 @@ fun FlashcardsContent(
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(MaterialTheme.shapes.large)
                                 .background(MaterialTheme.colorScheme.surface)
-                                .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp)),
+                                .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                 Box(
                                     Modifier.clip(CircleShape)
-                                        .background(if (isDarkTheme) Color(0xFF3D3A1A) else FdPrimaryLight)
+                                        .background(MaterialTheme.colorScheme.primaryContainer)
                                         .padding(horizontal = 12.dp, vertical = 4.dp)
                                 ) {
-                                    Text("ЛИЦО", fontSize = 10.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
-                                        color = if (isDarkTheme) Color(0xFFD4AF37) else FdPrimary)
+                                    Text("ЛИЦО", fontSize = 11.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
                                 Spacer(Modifier.height(20.dp))
                                 Text(card.front, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp,
                                     textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
                                 Spacer(Modifier.height(20.dp))
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(FdPrimaryLight)
-                                        .clickable { ttsManager.speak(card.front, ttsLang, ttsSpeed) }
-                                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                                ) {
-                                    Text("🔊", fontSize = 16.sp)
-                                }
+                                TetradIconButton(
+                                    icon = androidx.compose.material.icons.Icons.Default.PlayArrow,
+                                    contentDescription = "Озвучить",
+                                    onClick = { ttsManager.speak(card.front, ttsLang, ttsSpeed) },
+                                    variant = ButtonVariant.Primary
+                                )
                                 Spacer(Modifier.height(12.dp))
                                 Text("Нажмите для переворота", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -217,18 +213,18 @@ fun FlashcardsContent(
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(if (isDarkTheme) Color(0xFF0F0F14) else MaterialTheme.colorScheme.onSurface)
+                                .clip(MaterialTheme.shapes.extraLarge)
+                                .background(MaterialTheme.colorScheme.primary)
                                 .graphicsLayer { rotationY = 180f },
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                                Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
-                                    Text("ОБОРОТ", fontSize = 10.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f))
+                                Box(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
+                                    Text("ОБОРОТ", fontSize = 11.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
                                 }
                                 Spacer(Modifier.height(20.dp))
                                 Text(card.back, fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp,
-                                    textAlign = TextAlign.Center, color = Color.White)
+                                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onPrimary)
                             }
                         }
                     }
@@ -242,20 +238,11 @@ fun FlashcardsContent(
                     .padding(horizontal = 16.dp, vertical = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                PressButton(
-                    onClick = {
+                TetradButton("← Назад", {
                         if (currentPage > 0) {
                             coroutineScope.launch { pagerState.animateScrollToPage(currentPage - 1) }
                         }
-                    },
-                    modifier = Modifier.weight(1f).height(52.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowColor = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(14.dp),
-                    enabled = currentPage > 0
-                ) {
-                    Text("← Назад", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                }
+                    }, Modifier.weight(1f), variant = ButtonVariant.Secondary, enabled = currentPage > 0)
                 PressButton(
                     onClick = {
                         if (currentPage < displayCards.size - 1) {
@@ -266,12 +253,12 @@ fun FlashcardsContent(
                     },
                     modifier = Modifier.weight(1f).height(52.dp),
                     color = MaterialTheme.colorScheme.primary,
-                    shadowColor = if (isDarkTheme) Color(0xFF2F3D7A) else FdPrimaryDark,
-                    shape = RoundedCornerShape(14.dp)
+                    shadowColor = TetradTheme.colors.primary.lip,
+                    shape = MaterialTheme.shapes.medium
                 ) {
                     Text(
                         if (currentPage < displayCards.size - 1) "Вперёд →" else "Готово",
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White
+                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }

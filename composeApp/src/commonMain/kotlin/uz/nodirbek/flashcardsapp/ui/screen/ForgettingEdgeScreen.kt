@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -69,9 +70,9 @@ fun ForgettingEdgeScreen(
                         // Summary header
                         Box(
                             Modifier.fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(FdRedLight)
-                                .border(1.5.dp, FdRed.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(TetradTheme.colors.danger.container)
+                                .border(1.5.dp, TetradTheme.colors.danger.base.copy(alpha = 0.35f), MaterialTheme.shapes.medium)
                                 .padding(16.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +81,7 @@ fun ForgettingEdgeScreen(
                                 Column {
                                     Text(
                                         "${forgettingCards.size} карточек рискуют забыться",
-                                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = FdRed
+                                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TetradTheme.colors.danger.base
                                     )
                                     Text(
                                         "Повторите их прямо сейчас",
@@ -100,16 +101,7 @@ fun ForgettingEdgeScreen(
 
                 // Bottom action
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
-                    PressButton(
-                        onClick = { onStartReview(deckId) },
-                        modifier = Modifier.fillMaxWidth().height(54.dp),
-                        color = FdRed, shadowColor = FdRedDark, shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text(
-                            "Повторить все (${forgettingCards.size})",
-                            fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White
-                        )
-                    }
+                    TetradButton("Повторить все (${forgettingCards.size})", { onStartReview(deckId) }, Modifier.fillMaxWidth(), variant = ButtonVariant.Danger)
                 }
             }
         }
@@ -119,21 +111,21 @@ fun ForgettingEdgeScreen(
 @Composable
 private fun ForgettingCardItem(item: GetForgettingEdgeCardsUseCase.ForgettingEdgeCard) {
     val (urgencyColor, urgencyLabel) = when (item.urgency) {
-        GetForgettingEdgeCardsUseCase.Urgency.HIGH -> FdRed to "Высокий"
-        GetForgettingEdgeCardsUseCase.Urgency.MEDIUM -> FdOrange to "Средний"
-        GetForgettingEdgeCardsUseCase.Urgency.LOW -> FdGreenDark to "Низкий"
+        GetForgettingEdgeCardsUseCase.Urgency.HIGH -> TetradTheme.colors.danger.base to "Высокий"
+        GetForgettingEdgeCardsUseCase.Urgency.MEDIUM -> TetradTheme.colors.accent.base to "Средний"
+        GetForgettingEdgeCardsUseCase.Urgency.LOW -> TetradTheme.colors.success.lip to "Низкий"
     }
     val bgColor = when (item.urgency) {
-        GetForgettingEdgeCardsUseCase.Urgency.HIGH -> FdRedLight
-        GetForgettingEdgeCardsUseCase.Urgency.MEDIUM -> FdOrangeLight
-        GetForgettingEdgeCardsUseCase.Urgency.LOW -> FdGreenLight
+        GetForgettingEdgeCardsUseCase.Urgency.HIGH -> TetradTheme.colors.danger.container
+        GetForgettingEdgeCardsUseCase.Urgency.MEDIUM -> TetradTheme.colors.accent.container
+        GetForgettingEdgeCardsUseCase.Urgency.LOW -> TetradTheme.colors.success.container
     }
 
     Box(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(bgColor)
-            .border(1.5.dp, urgencyColor.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+            .border(1.5.dp, urgencyColor.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -149,7 +141,7 @@ private fun ForgettingCardItem(item: GetForgettingEdgeCardsUseCase.ForgettingEdg
                         .border(1.dp, urgencyColor.copy(alpha = 0.4f), CircleShape)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text(urgencyLabel, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = urgencyColor)
+                    Text(urgencyLabel, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = urgencyColor)
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(

@@ -1,5 +1,6 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
+import uz.nodirbek.flashcardsapp.ui.theme.TetradTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -227,7 +228,7 @@ fun OpenTDBBrowseScreen(
                         onClick = ::load,
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = MaterialTheme.shapes.medium
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(
@@ -257,7 +258,7 @@ fun OpenTDBBrowseScreen(
                             )
                             Surface(
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text(
                                     "${cards.size} карточек",
@@ -317,13 +318,13 @@ fun OpenTDBBrowseScreen(
                         OutlinedButton(
                             onClick = { preview = null },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = MaterialTheme.shapes.medium
                         ) { Text("Отмена") }
                         Button(
                             onClick = { onCardsImported(cards.toCards(selectedDeckId ?: "default")) },
                             enabled = selectedDeckId != null,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = MaterialTheme.shapes.medium
                         ) { Text("Добавить") }
                     }
                 }
@@ -337,7 +338,7 @@ fun OpenTDBBrowseScreen(
 @Composable
 private fun TDBPreviewCard(front: String, back: String) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -355,7 +356,7 @@ private fun TDBPreviewCard(front: String, back: String) {
             Text(
                 text = back,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF4CAF50),
+                color = TetradTheme.colors.success.base,
                 fontWeight = FontWeight.Medium
             )
         }

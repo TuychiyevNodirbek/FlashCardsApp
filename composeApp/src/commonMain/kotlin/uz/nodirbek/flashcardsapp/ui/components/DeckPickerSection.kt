@@ -77,14 +77,14 @@ fun DeckPickerSection(
                         .focusRequester(focusRequester),
                     placeholder = { Text("Название новой колоды") },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.small,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { confirmCreate() })
                 )
                 FilledTonalButton(
                     onClick = ::confirmCreate,
                     enabled = newName.isNotBlank(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = MaterialTheme.shapes.small
                 ) {
                     Text("Создать")
                 }
@@ -101,7 +101,7 @@ fun DeckPickerSection(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .background(
                                 if (isSelected) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surface
@@ -110,7 +110,7 @@ fun DeckPickerSection(
                                 1.5.dp,
                                 if (isSelected) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.outlineVariant,
-                                RoundedCornerShape(10.dp)
+                                MaterialTheme.shapes.small
                             )
                             .clickable { onSelectDeck(d.deck.id) }
                             .padding(12.dp),
@@ -127,7 +127,7 @@ fun DeckPickerSection(
             OutlinedButton(
                 onClick = { creatingNew = true },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp)
+                shape = MaterialTheme.shapes.small
             ) {
                 Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))

@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen.exercise
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -79,9 +81,14 @@ fun WriteContent(
         }
     }
 
+    var finished by remember { mutableStateOf(false) }
+    val enterGate = rememberEnterGate()
+
     fun advance() {
+        if (finished) return
         val next = errorQueue.next()
         if (next == null) {
+            finished = true  // guard against a double Enter firing onDone twice
             onDone(correctCount, errorQueue.totalPrimary)
         } else {
             currentCard = next
@@ -89,6 +96,8 @@ fun WriteContent(
             revealed = false
         }
     }
+
+    fun onEnter() = enterGate { if (revealed) advance() else check() }
 
     Scaffold(
         modifier = modifier,
@@ -121,9 +130,9 @@ fun WriteContent(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
                     .padding(20.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -140,16 +149,16 @@ fun WriteContent(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surface)
                     .border(
                         2.dp,
                         when (checkResult) {
-                            AnswerResult.CORRECT, AnswerResult.ALMOST -> FdGreen
-                            AnswerResult.WRONG -> FdRed
-                            null -> if (input.isNotEmpty()) FdPrimary else MaterialTheme.colorScheme.outline
+                            AnswerResult.CORRECT, AnswerResult.ALMOST -> TetradTheme.colors.success.base
+                            AnswerResult.WRONG -> TetradTheme.colors.danger.base
+                            null -> if (input.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                         },
-                        RoundedCornerShape(12.dp)
+                        MaterialTheme.shapes.medium
                     )
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -157,17 +166,22 @@ fun WriteContent(
                 BasicTextField(
                     value = input,
                     onValueChange = { if (!revealed) input = it },
-                    modifier = Modifier.weight(1f).focusRequester(focusRequester),
+                    modifier = Modifier.weight(1f).focusRequester(focusRequester)
+                        .onEnterKey { onEnter() },
                     textStyle = LocalTextStyle.current.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    cursorBrush = SolidColor(FdPrimary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     singleLine = true,
+                    // Enter: first press checks the answer, second press goes to the next word
+                    // (also on the last word, where it finishes the unit).
+                    // Keep imeAction stable: changing it mid-session restarts the IME connection
+                    // on some keyboards and the next Enter gets lost.
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { check() }),
+                    keyboardActions = KeyboardActions(onAny = { onEnter() }),
                     decorationBox = { inner ->
                         if (input.isEmpty()) {
                             Text("Введите слово...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
@@ -180,50 +194,51 @@ fun WriteContent(
             // Фидбек
             if (checkResult != null) {
                 Spacer(Modifier.height(12.dp))
-                val (bg, border, label) = when (checkResult) {
-                    AnswerResult.CORRECT -> Triple(FdGreenLight, FdGreen, "✓ Правильно!")
-                    AnswerResult.ALMOST -> Triple(FdGreenLight, FdGreen, "✓ Почти верно! Проверь написание: ${currentCard.front}")
-                    AnswerResult.WRONG -> Triple(FdRedLight, FdRed, "✗ Неверно. Правильно: ${currentCard.front}")
+                val label = when (checkResult) {
+                    AnswerResult.CORRECT -> "Правильно!"
+                    AnswerResult.ALMOST -> "Почти верно! Проверь написание: ${currentCard.front}"
+                    AnswerResult.WRONG -> "Неверно. Правильно: ${currentCard.front}"
                 }
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(bg)
-                        .border(2.dp, border, RoundedCornerShape(12.dp))
-                        .padding(14.dp)
-                ) {
-                    Text(
-                        label,
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                        color = border
-                    )
-                }
+                FeedbackBanner(checkResult != AnswerResult.WRONG, label)
             }
 
             Spacer(Modifier.weight(1f))
 
             if (!revealed) {
-                PressButton(
-                    onClick = { check() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp),
-                    enabled = input.isNotBlank()
-                ) {
-                    Text("Проверить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Проверить", { check() }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary, enabled = input.isNotBlank())
             } else {
-                PressButton(
-                    onClick = { advance() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Далее", { advance() }, Modifier.fillMaxWidth(), variant = if (checkResult == AnswerResult.WRONG) ButtonVariant.Danger else ButtonVariant.Success)
             }
             Spacer(Modifier.height(20.dp))
         }
     }
+}
+
+/**
+ * Enter sent as a key event (hardware keyboard, emulator, IMEs that send KEYCODE_ENTER)
+ * never reaches KeyboardActions in a single-line BasicTextField — handle it here.
+ */
+/**
+ * Some keyboards deliver one Enter press twice (an IME action AND a key event).
+ * Without this, the second copy instantly skipped past the feedback / finished the step.
+ */
+@Composable
+internal fun rememberEnterGate(): (() -> Unit) -> Unit {
+    val last = remember { arrayOfNulls<kotlin.time.TimeSource.Monotonic.ValueTimeMark>(1) }
+    return { action ->
+        val prev = last[0]
+        if (prev == null || prev.elapsedNow().inWholeMilliseconds > 400) {
+            last[0] = kotlin.time.TimeSource.Monotonic.markNow()
+            action()
+        }
+    }
+}
+
+internal fun Modifier.onEnterKey(action: () -> Unit): Modifier = onPreviewKeyEvent { e ->
+    if (e.key == Key.Enter || e.key == Key.NumPadEnter) {
+        if (e.type == KeyEventType.KeyUp) action()
+        true
+    } else false
 }
 
 private enum class AnswerResult { CORRECT, ALMOST, WRONG }

@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.runtime.LaunchedEffect
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 
 import androidx.compose.runtime.saveable.rememberSaveable
 
@@ -81,19 +82,7 @@ fun DeckPathContent(
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(20.dp))
-                PressButton(
-                    onClick = onAddWords,
-                    modifier = Modifier.height(46.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        "+ Добавить слова",
-                        fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 18.dp)
-                    )
-                }
+                TetradButton("+ Добавить слова", onAddWords, Modifier, variant = ButtonVariant.Primary, size = ButtonSize.Medium)
             }
         }
         return
@@ -173,20 +162,7 @@ fun DeckPathContent(
         // Создание новой темы
         item(key = "add_subrow") {
             Spacer(Modifier.height(12.dp))
-            PressButton(
-                onClick = onAddSubRow,
-                modifier = Modifier.height(44.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowColor = MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    "+ Новая тема",
-                    fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
+            TetradButton("+ Новая тема", onAddSubRow, Modifier, variant = ButtonVariant.Secondary, size = ButtonSize.Small)
         }
     }
 
@@ -211,7 +187,7 @@ fun DeckPathContent(
                     onDeleteUnit(sectionDeckId, unit.index)
                     unitPendingDelete = null
                 }) {
-                    Text("Удалить", color = FdRed, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
+                    Text("Удалить", color = TetradTheme.colors.danger.base, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -231,8 +207,8 @@ private fun ReviewNode(dueCount: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .height(56.dp),
-        color = FdOrange, shadowColor = FdOrangeDark,
-        shape = RoundedCornerShape(16.dp)
+        color = TetradTheme.colors.accent.base, shadowColor = TetradTheme.colors.accent.lip,
+        shape = MaterialTheme.shapes.large
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("🔄", fontSize = 20.sp)
@@ -240,7 +216,7 @@ private fun ReviewNode(dueCount: Int, onClick: () -> Unit) {
             Text(
                 "Повторение · $dueCount слов",
                 fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                color = Color.White
+                color = TetradTheme.colors.accent.onBase
             )
         }
     }
@@ -253,9 +229,10 @@ private fun SubRowHeader(
     isImplicit: Boolean,
     onLongPress: () -> Unit
 ) {
+    val fallbackColor = MaterialTheme.colorScheme.primary
     val color = remember(section.deck.colorHex) {
         try { parseHexColor(section.deck.colorHex) }
-        catch (e: Exception) { FdPrimary }
+        catch (e: Exception) { fallbackColor }
     }
     val done = section.units.count { it.completed }
     val total = section.units.size
@@ -264,7 +241,7 @@ private fun SubRowHeader(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 10.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .combinedClickable(onClick = {}, onLongClick = if (isImplicit) null else onLongPress)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -273,7 +250,7 @@ private fun SubRowHeader(
             Modifier
                 .width(4.dp)
                 .height(24.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(MaterialTheme.shapes.extraSmall)
                 .background(color)
         )
         Spacer(Modifier.width(10.dp))
@@ -335,14 +312,14 @@ private fun UnitNode(
                 onClick = { if (!unit.locked) onClick() },
                 modifier = Modifier.size(72.dp),
                 color = when {
-                    unit.completed -> FdGreen
+                    unit.completed -> TetradTheme.colors.success.base
                     unit.locked -> MaterialTheme.colorScheme.surfaceVariant
-                    else -> FdPrimary
+                    else -> MaterialTheme.colorScheme.primary
                 },
                 shadowColor = when {
-                    unit.completed -> FdGreenDark
+                    unit.completed -> TetradTheme.colors.success.lip
                     unit.locked -> MaterialTheme.colorScheme.outline
-                    else -> FdPrimaryDark
+                    else -> TetradTheme.colors.primary.lip
                 },
                 shape = CircleShape,
                 shadowDp = 6.dp,
@@ -358,12 +335,16 @@ private fun UnitNode(
                         },
                         fontSize = if (unit.locked) 20.sp else 24.sp,
                         fontWeight = FontWeight.Black,
-                        color = if (unit.locked) MaterialTheme.colorScheme.onSurfaceVariant else Color.White
+                        color = when {
+                            unit.locked -> MaterialTheme.colorScheme.onSurfaceVariant
+                            unit.completed -> TetradTheme.colors.success.onBase
+                            else -> MaterialTheme.colorScheme.onPrimary
+                        }
                     )
                     if (unit.completed) {
                         Text(
                             "${(unit.bestAccuracy * 100).toInt()}%",
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TetradTheme.colors.success.onBase
                         )
                     }
                 }
@@ -375,13 +356,13 @@ private fun UnitNode(
                         .align(Alignment.TopEnd)
                         .offset(x = 6.dp, y = (-4).dp)
                         .clip(CircleShape)
-                        .background(FdOrange)
+                        .background(TetradTheme.colors.accent.base)
                         .border(2.dp, MaterialTheme.colorScheme.background, CircleShape)
                         .padding(horizontal = 7.dp, vertical = 3.dp)
                 ) {
                     Text(
                         "${unit.completedSteps}/6",
-                        fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TetradTheme.colors.accent.onBase
                     )
                 }
             }

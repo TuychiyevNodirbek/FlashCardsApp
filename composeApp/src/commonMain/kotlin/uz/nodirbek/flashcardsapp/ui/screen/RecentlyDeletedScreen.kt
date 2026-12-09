@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -117,21 +118,7 @@ fun RecentlyDeletedScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                PressButton(
-                    onClick = { confirmDeleteAll = true },
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    color = if (LocalIsDarkTheme.current) Color(0xFF3D1A1A) else FdRedLight,
-                    shadowColor = FdRed.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        "Удалить всё навсегда",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = FdRed
-                    )
-                }
+                TetradButton("Удалить всё навсегда", { confirmDeleteAll = true }, Modifier.fillMaxWidth(), variant = ButtonVariant.Danger, size = ButtonSize.Medium)
             }
         }
 
@@ -157,7 +144,7 @@ fun RecentlyDeletedScreen(
                         deletedBatches.forEach { viewModel.permanentlyDeleteCardBatch(it) }
                         confirmDeleteAll = false
                     }) {
-                        Text("Удалить", color = FdRed, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
+                        Text("Удалить", color = TetradTheme.colors.danger.base, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
@@ -195,9 +182,9 @@ private fun DeletedBatchCard(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
             .padding(14.dp)
     ) {
         Column {
@@ -230,36 +217,8 @@ private fun DeletedBatchCard(
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PressButton(
-                    onClick = onRestore,
-                    modifier = Modifier.weight(1f).height(40.dp),
-                    color = if (isDark) Color(0xFF1A3D1A) else FdGreenLight,
-                    shadowColor = FdGreen.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        "↩ Восстановить",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = FdGreen
-                    )
-                }
-                PressButton(
-                    onClick = { confirmDelete = true },
-                    modifier = Modifier.weight(1f).height(40.dp),
-                    color = if (isDark) Color(0xFF3D1A1A) else FdRedLight,
-                    shadowColor = FdRed.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        "🗑 Удалить",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = FdRed
-                    )
-                }
+                TetradButton("↩ Восстановить", onRestore, Modifier.weight(1f), variant = ButtonVariant.Success, size = ButtonSize.Small)
+                TetradButton("🗑 Удалить", { confirmDelete = true }, Modifier.weight(1f), variant = ButtonVariant.Danger, size = ButtonSize.Small)
             }
         }
     }
@@ -285,7 +244,7 @@ private fun DeletedBatchCard(
                     onDelete()
                     confirmDelete = false
                 }) {
-                    Text("Удалить", color = FdRed, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
+                    Text("Удалить", color = TetradTheme.colors.danger.base, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -311,9 +270,9 @@ private fun DeletedDeckCard(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
             .padding(14.dp)
     ) {
         Column {
@@ -321,7 +280,7 @@ private fun DeletedDeckCard(
                 Box(
                     Modifier
                         .size(12.dp)
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(MaterialTheme.shapes.extraSmall)
                         .background(deckColor)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -342,36 +301,8 @@ private fun DeletedDeckCard(
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PressButton(
-                    onClick = onRestore,
-                    modifier = Modifier.weight(1f).height(40.dp),
-                    color = if (isDark) Color(0xFF1A3D1A) else FdGreenLight,
-                    shadowColor = FdGreen.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        "↩ Восстановить",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = FdGreen
-                    )
-                }
-                PressButton(
-                    onClick = { confirmDelete = true },
-                    modifier = Modifier.weight(1f).height(40.dp),
-                    color = if (isDark) Color(0xFF3D1A1A) else FdRedLight,
-                    shadowColor = FdRed.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        "🗑 Удалить",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = FdRed
-                    )
-                }
+                TetradButton("↩ Восстановить", onRestore, Modifier.weight(1f), variant = ButtonVariant.Success, size = ButtonSize.Small)
+                TetradButton("🗑 Удалить", { confirmDelete = true }, Modifier.weight(1f), variant = ButtonVariant.Danger, size = ButtonSize.Small)
             }
         }
     }
@@ -397,7 +328,7 @@ private fun DeletedDeckCard(
                     onDelete()
                     confirmDelete = false
                 }) {
-                    Text("Удалить", color = FdRed, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
+                    Text("Удалить", color = TetradTheme.colors.danger.base, fontFamily = OutfitFamily, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

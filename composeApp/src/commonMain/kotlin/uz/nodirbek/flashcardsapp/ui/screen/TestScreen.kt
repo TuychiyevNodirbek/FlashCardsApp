@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -150,9 +151,9 @@ private fun MultiChoiceQuestion(
             Spacer(Modifier.height(10.dp))
             Box(
                 Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
                     .padding(20.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -165,24 +166,24 @@ private fun MultiChoiceQuestion(
                 val isSelected = selected == option
                 val isCorrect = option == card.back
                 val bgColor = when {
-                    !revealed -> if (isSelected) FdPrimaryLight else MaterialTheme.colorScheme.surface
-                    isCorrect -> FdGreenLight
-                    isSelected && !isCorrect -> FdRedLight
+                    !revealed -> if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+                    isCorrect -> TetradTheme.colors.success.container
+                    isSelected && !isCorrect -> TetradTheme.colors.danger.container
                     else -> MaterialTheme.colorScheme.surface
                 }
                 val borderColor = when {
-                    !revealed -> if (isSelected) FdPrimary else MaterialTheme.colorScheme.outline
-                    isCorrect -> FdGreen
-                    isSelected && !isCorrect -> FdRed
+                    !revealed -> if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                    isCorrect -> TetradTheme.colors.success.base
+                    isSelected && !isCorrect -> TetradTheme.colors.danger.base
                     else -> MaterialTheme.colorScheme.outline
                 }
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(bgColor)
-                        .border(2.dp, borderColor, RoundedCornerShape(12.dp))
+                        .border(2.dp, borderColor, MaterialTheme.shapes.medium)
                         .clickable(enabled = !revealed) {
                             selected = option
                             revealed = true
@@ -194,13 +195,7 @@ private fun MultiChoiceQuestion(
             }
             Spacer(Modifier.weight(1f))
             if (revealed && selected != null) {
-                PressButton(
-                    onClick = { onAnswer(selected!!) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp).padding(bottom = 0.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Далее", { onAnswer(selected!!) }, Modifier.fillMaxWidth().padding(bottom = 0.dp), variant = ButtonVariant.Primary)
                 Spacer(Modifier.height(20.dp))
             }
         }
@@ -221,9 +216,9 @@ private fun WrittenQuestion(
             Spacer(Modifier.height(24.dp))
             Box(
                 Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
                     .padding(20.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -232,9 +227,9 @@ private fun WrittenQuestion(
             Spacer(Modifier.height(24.dp))
             Row(
                 Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, if (input.isNotEmpty()) FdPrimary else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                    .border(2.dp, if (input.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -243,7 +238,7 @@ private fun WrittenQuestion(
                     onValueChange = { if (!revealed) input = it },
                     modifier = Modifier.weight(1f),
                     textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontFamily = OutfitFamily, fontWeight = FontWeight.SemiBold),
-                    cursorBrush = SolidColor(FdPrimary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     decorationBox = { inner ->
                         if (input.isEmpty()) Text("Введите ответ...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
@@ -255,16 +250,16 @@ private fun WrittenQuestion(
                 Spacer(Modifier.height(12.dp))
                 Box(
                     Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isCorrect) FdGreenLight else FdRedLight)
-                        .border(2.dp, if (isCorrect) FdGreen else FdRed, RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(if (isCorrect) TetradTheme.colors.success.container else TetradTheme.colors.danger.container)
+                        .border(2.dp, if (isCorrect) TetradTheme.colors.success.base else TetradTheme.colors.danger.base, MaterialTheme.shapes.medium)
                         .padding(14.dp)
                 ) {
                     Column {
                         Text(
                             if (isCorrect) "✓ Правильно!" else "✗ Неверно",
                             fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                            color = if (isCorrect) FdGreen else FdRed
+                            color = if (isCorrect) TetradTheme.colors.success.base else TetradTheme.colors.danger.base
                         )
                         if (!isCorrect) {
                             Text("Правильный ответ: ${card.back}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp))
@@ -274,22 +269,9 @@ private fun WrittenQuestion(
             }
             Spacer(Modifier.weight(1f))
             if (!revealed) {
-                PressButton(
-                    onClick = { revealed = true },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp),
-                    enabled = input.isNotBlank()
-                ) {
-                    Text("Проверить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Проверить", { revealed = true }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary, enabled = input.isNotBlank())
             } else {
-                PressButton(
-                    onClick = { onAnswer(input) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Далее →", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
+                TetradButton("Далее", { onAnswer(input) }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary)
             }
             Spacer(Modifier.height(20.dp))
         }

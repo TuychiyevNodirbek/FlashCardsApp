@@ -94,6 +94,9 @@ fun HomeScreen(
     val exitApp = rememberAppExiter()
     val scope = rememberCoroutineScope()
     val snackbar = rememberSnackbarState()
+    val snackPrimary = MaterialTheme.colorScheme.primary
+    val snackSuccess = TetradTheme.colors.success.base
+    val snackDanger = TetradTheme.colors.danger.base
     var backPressedOnce by remember { mutableStateOf(false) }
     var showExitHint by remember { mutableStateOf(false) }
     BackHandler {
@@ -158,8 +161,8 @@ fun HomeScreen(
                         Badge(
                             streak = uiState.streak,
                             icon = "🔥",
-                            bgColor = FdOrangeLight,
-                            textColor = FdOrange
+                            bgColor = TetradTheme.colors.accent.container,
+                            textColor = TetradTheme.colors.accent.base
                         )
                         Spacer(Modifier.width(6.dp))
                         // Level chip
@@ -176,9 +179,9 @@ fun HomeScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(MaterialTheme.shapes.small)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .border(2.dp, if (searchQuery.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                .border(2.dp, if (searchQuery.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -206,7 +209,7 @@ fun HomeScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (uiState.isLoading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = FdPrimary)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else if (uiState.decks.isEmpty() && deckTransferRepository != null) {
                 CourseStartState(
@@ -273,7 +276,7 @@ fun HomeScreen(
                                 onDelete = { deckToDelete = deck.deck; deleteDepth = depth; deletePhase = 1 },
                                 onPin = {
                                     viewModel.pinDeck(deck.deck)
-                                    scope.launch { snackbar.show(SnackbarData("«${deck.deck.name}» закреплено", icon = "📌", color = FdPrimary)) }
+                                    scope.launch { snackbar.show(SnackbarData("«${deck.deck.name}» закреплено", icon = "📌", color = snackPrimary)) }
                                 },
                                 onLongClick = if (depth == 0 && deckTransferRepository != null) {
                                     { sharingDeck = deck.deck }
@@ -308,7 +311,7 @@ fun HomeScreen(
                 onDismiss = { sharingDeck = null },
                 onSuccess = { msg ->
                     sharingDeck = null
-                    scope.launch { snackbar.show(SnackbarData(msg, icon = "✅", color = FdGreen)) }
+                    scope.launch { snackbar.show(SnackbarData(msg, icon = "✅", color = snackSuccess)) }
                 }
             )
         }
@@ -331,9 +334,9 @@ fun HomeScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         if (deleteDepth == 0) deletePhase = 2
-                        else { viewModel.deleteDeck(target); scope.launch { snackbar.show(SnackbarData("«${target.name}» удалено", icon = "🗑️", color = FdRed)) }; deckToDelete = null }
+                        else { viewModel.deleteDeck(target); scope.launch { snackbar.show(SnackbarData("«${target.name}» удалено", icon = "🗑️", color = snackDanger)) }; deckToDelete = null }
                     }) {
-                        Text(if (deleteDepth == 0) "Продолжить" else "Удалить", fontWeight = FontWeight.Bold, color = FdRed)
+                        Text(if (deleteDepth == 0) "Продолжить" else "Удалить", fontWeight = FontWeight.Bold, color = TetradTheme.colors.danger.base)
                     }
                 },
                 dismissButton = {
@@ -353,8 +356,8 @@ fun HomeScreen(
                     Text("Восстановить «${target.name}» невозможно. Все данные курса исчезнут навсегда.")
                 },
                 confirmButton = {
-                    TextButton(onClick = { viewModel.deleteDeck(target); scope.launch { snackbar.show(SnackbarData("«${target.name}» удалено", icon = "🗑️", color = FdRed)) }; deckToDelete = null }) {
-                        Text("Да, удалить", fontWeight = FontWeight.ExtraBold, color = FdRed)
+                    TextButton(onClick = { viewModel.deleteDeck(target); scope.launch { snackbar.show(SnackbarData("«${target.name}» удалено", icon = "🗑️", color = snackDanger)) }; deckToDelete = null }) {
+                        Text("Да, удалить", fontWeight = FontWeight.ExtraBold, color = TetradTheme.colors.danger.base)
                     }
                 },
                 dismissButton = {
@@ -381,8 +384,8 @@ fun HomeScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFF4255FF))
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.primary)
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -391,7 +394,7 @@ fun HomeScreen(
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
     }
@@ -428,12 +431,12 @@ private fun homeBanners(
             reviewCount > 0 -> "$reviewCount на повтор"
             else -> "$newCount новых слов"
         },
-        subtitleColor = if (hasWork) null else FdGreen,
+        subtitleColor = if (hasWork) null else TetradTheme.colors.success.base,
         action = if (hasWork) {
             BannerAction(
                 label = "Начать",
-                color = FdOrange,
-                shadowColor = FdOrangeDark,
+                color = TetradTheme.colors.accent.base,
+                shadowColor = TetradTheme.colors.accent.lip,
                 onClick = onStartReview
             )
         } else null,
@@ -442,7 +445,7 @@ private fun homeBanners(
                 CircularProgressIndicator(
                     progress = { progress },
                     modifier = Modifier.size(BannerLeadingSize),
-                    color = if (goalMet) FdGreen else FdPrimary,
+                    color = if (goalMet) TetradTheme.colors.success.base else MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
                     strokeWidth = 6.dp
                 )
@@ -451,7 +454,7 @@ private fun homeBanners(
                     fontFamily = OutfitFamily,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = if (goalMet) 22.sp else 14.sp,
-                    color = if (goalMet) FdGreen else MaterialTheme.colorScheme.onSurface
+                    color = if (goalMet) TetradTheme.colors.success.base else MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -467,14 +470,14 @@ private fun homeBanners(
                 "Рекорд: ${uiState.streakRecord} ${plural(uiState.streakRecord, "день", "дня", "дней")}"
             else
                 "Это твой рекорд — не прерывай!",
-            subtitleColor = if (uiState.streakRecord > streak) null else FdOrange,
+            subtitleColor = if (uiState.streakRecord > streak) null else TetradTheme.colors.accent.base,
             action = BannerAction(
                 label = "Продолжить",
-                color = FdOrange,
-                shadowColor = FdOrangeDark,
+                color = TetradTheme.colors.accent.base,
+                shadowColor = TetradTheme.colors.accent.lip,
                 onClick = onStartReview
             ),
-            leading = { BannerEmojiBadge("🔥", FdOrange.copy(alpha = 0.14f)) }
+            leading = { BannerEmojiBadge("🔥", TetradTheme.colors.accent.base.copy(alpha = 0.14f)) }
         )
     }
 
@@ -488,15 +491,15 @@ private fun homeBanners(
         title = "Прокачай уровень ⚡",
         subtitle = "До Lv.${uiState.level + 1} осталось $xpToNextLevel XP — это примерно " +
             "$cardsToNextLevel ${plural(cardsToNextLevel, "карточка", "карточки", "карточек")}",
-        style = BannerStyle.Promo(FdPrimary, FdPurple),
+        style = BannerStyle.Promo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary),
         action = BannerAction(
             label = "Вперёд",
-            color = Color.White,
-            shadowColor = Color.White.copy(alpha = 0.45f),
-            textColor = FdPrimaryDark,
+            color = TetradTheme.colors.accent.onBase,
+            shadowColor = TetradTheme.colors.accent.onBase.copy(alpha = 0.45f),
+            textColor = TetradTheme.colors.primary.lip,
             onClick = onStartReview
         ),
-        leading = { BannerEmojiBadge("⭐", Color.White.copy(alpha = 0.22f)) }
+        leading = { BannerEmojiBadge("⭐", TetradTheme.colors.accent.onBase.copy(alpha = 0.22f)) }
     )
 
     // ── Промо: готовые колоды ─────────────────────────────────────
@@ -504,12 +507,12 @@ private fun homeBanners(
         id = "promo_import",
         title = "Учись легко 📦",
         subtitle = "Импортируй колоду из Anki или CSV — тысячи слов за минуту",
-        style = BannerStyle.Promo(FdOrange, FdRed),
+        style = BannerStyle.Promo(TetradTheme.colors.accent.base, TetradTheme.colors.danger.base),
         action = BannerAction(
             label = "Открыть",
             color = Color.White,
             shadowColor = Color.White.copy(alpha = 0.45f),
-            textColor = FdOrangeDark,
+            textColor = TetradTheme.colors.accent.lip,
             onClick = onOpenImport
         ),
         onClick = onOpenImport,
@@ -525,11 +528,11 @@ private fun homeBanners(
                 "${uiState.cardCount} ${plural(uiState.cardCount, "карта", "карты", "карт")}",
             action = BannerAction(
                 label = "Добавить",
-                color = FdPrimary,
-                shadowColor = FdPrimaryDark,
+                color = MaterialTheme.colorScheme.primary,
+                shadowColor = TetradTheme.colors.primary.lip,
                 onClick = onOpenImport
             ),
-            leading = { BannerEmojiBadge("📚", FdPrimary.copy(alpha = 0.14f)) }
+            leading = { BannerEmojiBadge("📚", MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) }
         )
     }
 
@@ -572,7 +575,7 @@ private fun Badge(streak: Int, icon: String, bgColor: Color, textColor: Color) {
 private fun CountChip(label: String, bgColor: Color, textColor: Color) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(bgColor)
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
@@ -591,8 +594,8 @@ private fun LevelChip(level: Int, xpInLevel: Int) {
     val progress = (xpInLevel / 100f).coerceIn(0f, 1f)
     Row(
         Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color(0xFFFFF3B0))
+            .clip(CircleShape)
+            .background(TetradTheme.colors.xp.container)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -604,13 +607,13 @@ private fun LevelChip(level: Int, xpInLevel: Int) {
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 12.sp,
-                color = Color(0xFFA07800)
+                color = TetradTheme.colors.xp.onContainer
             )
             LinearProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.width(32.dp).height(3.dp).clip(RoundedCornerShape(50)),
-                color = Color(0xFFE6A000),
-                trackColor = Color(0xFFE6A000).copy(alpha = 0.25f)
+                modifier = Modifier.width(32.dp).height(3.dp).clip(CircleShape),
+                color = TetradTheme.colors.xp.lip,
+                trackColor = TetradTheme.colors.xp.lip.copy(alpha = 0.25f)
             )
         }
     }
@@ -621,8 +624,8 @@ private fun IconBox(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         Modifier
             .size(36.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
+            .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) { content() }
@@ -673,7 +676,7 @@ private fun DeckRow(
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val isPinSwipe = direction == SwipeToDismissBoxValue.StartToEnd
-            val bgColor = if (isPinSwipe) FdPrimary else FdRed
+            val bgColor = if (isPinSwipe) MaterialTheme.colorScheme.primary else TetradTheme.colors.danger.base
             val icon = if (isPinSwipe) "📌" else "🗑️"
             val fraction = dismissState.progress.coerceIn(0f, 1f)
             val alpha = (fraction * 3f).coerceIn(0f, 1f)
@@ -707,7 +710,7 @@ private fun DeckRow(
             // Значок колоды: первая буква на её цвете (у частей — маленькая точка).
             if (depth == 0) {
                 Box(
-                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(indicatorColor.copy(alpha = 0.18f)),
+                    Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(indicatorColor.copy(alpha = 0.18f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -717,7 +720,7 @@ private fun DeckRow(
                     )
                 }
             } else {
-                Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(indicatorColor))
+                Box(Modifier.size(10.dp).clip(MaterialTheme.shapes.small).background(indicatorColor))
             }
             Spacer(Modifier.width(12.dp))
             // Deck info
@@ -739,19 +742,19 @@ private fun DeckRow(
                         append("${deck.totalCards} ${plural(deck.totalCards, "слово", "слова", "слов")}")
                         if (deck.dueCards > 0) {
                             append(" · ")
-                            withStyle(SpanStyle(color = FdOrangeDark, fontWeight = FontWeight.SemiBold)) {
+                            withStyle(SpanStyle(color = TetradTheme.colors.accent.lip, fontWeight = FontWeight.SemiBold)) {
                                 append("${deck.dueCards} повторить")
                             }
                         }
                         if (deck.newCards > 0) {
                             append(" · ")
-                            withStyle(SpanStyle(color = FdPrimary, fontWeight = FontWeight.SemiBold)) {
+                            withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)) {
                                 append("${deck.newCards} ${plural(deck.newCards, "новое", "новых", "новых")}")
                             }
                         }
                         if (deck.totalCards > 0 && deck.dueCards == 0 && deck.newCards == 0) {
                             append(" · ")
-                            withStyle(SpanStyle(color = FdGreen, fontWeight = FontWeight.SemiBold)) { append("✓ на сегодня всё") }
+                            withStyle(SpanStyle(color = TetradTheme.colors.success.base, fontWeight = FontWeight.SemiBold)) { append("✓ на сегодня всё") }
                         }
                     },
                     fontSize = 12.sp,
@@ -795,7 +798,7 @@ private fun EmptyHomeState(onCreateDeck: () -> Unit, onImport: () -> Unit) {
         Box(
             Modifier
                 .size(88.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(MaterialTheme.shapes.extraLarge)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -823,9 +826,9 @@ private fun EmptyHomeState(onCreateDeck: () -> Unit, onImport: () -> Unit) {
         Box(
             Modifier
                 .width(220.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.primary)
-                .border(4.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                .border(4.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
                 .clickable(onClick = onCreateDeck)
                 .padding(14.dp),
             contentAlignment = Alignment.Center
@@ -843,9 +846,9 @@ private fun EmptyHomeState(onCreateDeck: () -> Unit, onImport: () -> Unit) {
         Box(
             Modifier
                 .width(220.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                 .clickable(onClick = onImport)
                 .padding(13.dp),
             contentAlignment = Alignment.Center
@@ -876,7 +879,7 @@ private fun AddDeckBottomSheet(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
                     .padding(vertical = 12.dp)
                     .width(40.dp)
                     .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(MaterialTheme.colorScheme.outline)
             )
         }
@@ -904,7 +907,7 @@ private fun AddDeckBottomSheet(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
                 Box(
                     Modifier
                         .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
@@ -922,7 +925,7 @@ private fun AddDeckBottomSheet(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
                 onValueChange = { name = it },
                 placeholder = { Text("Название колоды", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
                 textStyle = androidx.compose.material3.LocalTextStyle.current.copy(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp
@@ -941,9 +944,9 @@ private fun AddDeckBottomSheet(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(if (name.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-                    .border(4.dp, if (name.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                    .border(4.dp, if (name.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                     .clickable(enabled = name.isNotBlank()) { onAdd(name.trim()) },
                 contentAlignment = Alignment.Center
             ) {

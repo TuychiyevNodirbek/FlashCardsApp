@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.foundation.background
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -66,9 +67,9 @@ fun TestSetupScreen(
                         Box(
                             Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (selected) FdPrimary else MaterialTheme.colorScheme.surface)
-                                .border(2.dp, if (selected) FdPrimaryDark else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
+                                .clip(MaterialTheme.shapes.small)
+                                .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                                .border(2.dp, if (selected) TetradTheme.colors.primary.lip else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                                 .clickable { selectedCount = count }
                                 .padding(vertical = 12.dp),
                             contentAlignment = Alignment.Center
@@ -78,7 +79,7 @@ fun TestSetupScreen(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 18.sp,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -98,8 +99,8 @@ fun TestSetupScreen(
                     onValueChange = { selectedCount = it.toInt() },
                     valueRange = 1f..totalCards.coerceAtLeast(1).toFloat(),
                     colors = SliderDefaults.colors(
-                        thumbColor = FdPrimary,
-                        activeTrackColor = FdPrimary,
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
                         inactiveTrackColor = MaterialTheme.colorScheme.outline
                     )
                 )
@@ -132,9 +133,9 @@ fun TestSetupScreen(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(FdPrimaryLight)
-                        .border(1.5.dp, FdPrimary.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), MaterialTheme.shapes.medium)
                         .padding(16.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -155,13 +156,7 @@ fun TestSetupScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                PressButton(
-                    onClick = { onStartTest(deckId, selectedCount, isWritten) },
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    color = FdPrimary, shadowColor = FdPrimaryDark, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text("Начать тест", fontFamily = OutfitFamily, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Color.White)
-                }
+                TetradButton("Начать тест", { onStartTest(deckId, selectedCount, isWritten) }, Modifier.fillMaxWidth(), variant = ButtonVariant.Primary)
             }
         }
     }
@@ -176,9 +171,9 @@ private fun SectionLabel(text: String) {
 private fun TypeOption(label: String, emoji: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) FdPrimary else MaterialTheme.colorScheme.surface)
-            .border(2.dp, if (selected) FdPrimaryDark else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
+            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+            .border(2.dp, if (selected) TetradTheme.colors.primary.lip else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
             .padding(16.dp),
         contentAlignment = Alignment.Center
@@ -191,7 +186,7 @@ private fun TypeOption(label: String, emoji: String, selected: Boolean, modifier
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }

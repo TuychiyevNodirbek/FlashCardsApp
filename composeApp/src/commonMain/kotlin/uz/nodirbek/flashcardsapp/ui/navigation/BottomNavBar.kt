@@ -68,10 +68,9 @@ fun BottomNavBar(
     val isDark = LocalIsDarkTheme.current
 
     // Liquid glass colors
-    val tintColor = if (isDark)
-        Color(0xFF1C1C1E).copy(alpha = 0.55f)
-    else
-        Color(0xFFFFFFFF).copy(alpha = 0.45f)
+    // Warm theme surface instead of iOS grays, so the bar matches the paper palette
+    val tintColor = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.6f else 0.5f)
+    val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     val hazeStyle = HazeStyle(
         blurRadius = 24.dp,
@@ -150,21 +149,17 @@ fun BottomNavBar(
                         contentDescription = item.label,
                         tint = if (selected)
                             MaterialTheme.colorScheme.primary
-                        else if (isDark)
-                            Color.White
                         else
-                            Color(0xFF3C3C3E)
+                            unselectedColor
                     )
                     Text(
                         text = item.label,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected)
                             MaterialTheme.colorScheme.primary
-                        else if (isDark)
-                            Color.White
                         else
-                            Color(0xFF3C3C3E)
+                            unselectedColor
                     )
                 }
             }

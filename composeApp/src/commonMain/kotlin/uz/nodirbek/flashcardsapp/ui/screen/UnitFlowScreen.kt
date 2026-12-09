@@ -1,6 +1,7 @@
 package uz.nodirbek.flashcardsapp.ui.screen
 
 import androidx.compose.animation.*
+import uz.nodirbek.flashcardsapp.ui.designsystem.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -61,7 +62,7 @@ fun UnitFlowScreen(
 
     if (uiState.isLoading) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = FdPrimary)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
         }
         return
     }
@@ -94,7 +95,7 @@ fun UnitFlowScreen(
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth(),
-                        color = FdPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.outline
                     )
                 }
@@ -162,7 +163,7 @@ fun UnitFlowScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surface)
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -178,22 +179,8 @@ fun UnitFlowScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                PressButton(
-                    onClick = { showExitDialog = false; onBack() },
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    color = FdRed, shadowColor = FdRedDark, shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Выйти", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                }
-                PressButton(
-                    onClick = { showExitDialog = false },
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shadowColor = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Продолжить", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
-                }
+                TetradButton("Выйти", { showExitDialog = false; onBack() }, Modifier.fillMaxWidth(), variant = ButtonVariant.Danger, size = ButtonSize.Medium)
+                TetradButton("Продолжить", { showExitDialog = false }, Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary, size = ButtonSize.Medium)
             }
         }
     }
