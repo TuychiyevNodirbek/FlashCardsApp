@@ -40,8 +40,11 @@ fun AddWordBottomSheet(
     onSaveAndNext: ((Card) -> Unit)? = null,
     onSaveMultiple: ((List<Card>) -> Unit)? = null,
     /** Сколько карточек уже в колоде — для подсказки «ещё N, и колоду можно учить». null = не показывать. */
-    existingCardCount: Int? = null
+    existingCardCount: Int? = null,
+    /** Слова, которые уже есть в колоде, — для пометки дублей при вставке списка. */
+    existingFronts: Set<String> = emptySet()
 ) {
+    var showPasteList by remember { mutableStateOf(false) }
     var addedThisSession by remember { mutableIntStateOf(0) }
     // База на момент открытия: existingCardCount растёт после каждого сохранения, иначе посчитали бы дважды
     val baseCardCount = remember { existingCardCount }
@@ -83,6 +86,18 @@ fun AddWordBottomSheet(
         )
     }
 
+    if (showPasteList) {
+        uz.nodirbek.flashcardsapp.ui.screen.quickadd.PasteListSheet(
+            deckId = targetDeckId,
+            existingFronts = existingFronts,
+            onDismiss = { showPasteList = false },
+            onAdd = { cards ->
+                onSaveMultiple?.invoke(cards) ?: cards.forEach { onSave(it) }
+                onDismiss()
+            }
+        )
+        return
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -121,6 +136,19 @@ fun AddWordBottomSheet(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Paste a list (Telegram post, notes, table)
+                    Box(
+                        Modifier
+                            .height(32.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), MaterialTheme.shapes.small)
+                            .clickable(onClickLabel = "Вставить список") { showPasteList = true }
+                            .padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("📋 Список", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                    }
                     // Import from file button
                     Box(
                         Modifier

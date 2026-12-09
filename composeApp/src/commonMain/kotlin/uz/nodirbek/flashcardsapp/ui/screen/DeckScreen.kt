@@ -235,6 +235,7 @@ fun DeckScreen(
             deckId = deckId,
             subRows = subRows,
             existingCardCount = deckCards.size,
+            existingFronts = remember(deckCards) { deckCards.mapTo(HashSet()) { it.front } },
             onDismiss = { showAddCardSheet = false },
             onSave = { card ->
                 viewModel.addCard(card)
