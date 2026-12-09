@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import okio.Path.Companion.toPath
 
@@ -95,6 +96,20 @@ class PreferencesDataStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setLearningGoal(value: String) {
         dataStore.edit { it[LEARNING_GOAL_KEY] = value }
+    }
+
+    // ── Незаконченный урок юнита (прогресс сохраняется, чтобы можно было продолжить) ──
+    private fun unitSessionKey(deckId: String, unitIndex: Int) = stringPreferencesKey("unit_session_${deckId}_$unitIndex")
+
+    suspend fun getUnitSession(deckId: String, unitIndex: Int): String? =
+        dataStore.data.first()[unitSessionKey(deckId, unitIndex)]
+
+    suspend fun setUnitSession(deckId: String, unitIndex: Int, value: String) {
+        dataStore.edit { it[unitSessionKey(deckId, unitIndex)] = value }
+    }
+
+    suspend fun clearUnitSession(deckId: String, unitIndex: Int) {
+        dataStore.edit { it.remove(unitSessionKey(deckId, unitIndex)) }
     }
 
     suspend fun setReminderPrompted() {

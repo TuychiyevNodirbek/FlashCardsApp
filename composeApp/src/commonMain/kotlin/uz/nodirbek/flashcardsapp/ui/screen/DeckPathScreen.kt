@@ -349,8 +349,8 @@ private fun UnitNode(
                     }
                 }
             }
-            // Индикатор шага для начатого юнита
-            if (isCurrent && unit.completedSteps > 0) {
+            // Прогресс начатого урока (completedSteps хранит процент, 1..99)
+            if (isCurrent && !unit.completed && unit.completedSteps in 1..99) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
@@ -361,7 +361,7 @@ private fun UnitNode(
                         .padding(horizontal = 7.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        "${unit.completedSteps}/6",
+                        "${unit.completedSteps}%",
                         fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TetradTheme.colors.accent.onBase
                     )
                 }

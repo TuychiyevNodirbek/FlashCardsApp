@@ -361,6 +361,7 @@ fun NavGraph(
                     cardRepository = container.cardRepository,
                     statsRepository = container.statsRepository,
                     rateCardUseCase = container.rateCardUseCase,
+                    preferencesDataStore = container.preferencesDataStore,
                     ttsLang = ttsState.ttsLang,
                     ttsSpeed = ttsState.ttsSpeed,
                     onBack = { navController.popBackStack() },
@@ -404,6 +405,7 @@ fun NavGraph(
                     xpEarned = xpEarned,
                     hasNextUnit = nextUnit != null,
                     nextSectionName = nextUnit?.sectionName,
+                    hardWords = remember { uz.nodirbek.flashcardsapp.ui.viewmodel.LastUnitSummary.hardWords },
                     onBackToUnits = {
                         navController.popBackStack(Screen.Deck.route, inclusive = false)
                     },
