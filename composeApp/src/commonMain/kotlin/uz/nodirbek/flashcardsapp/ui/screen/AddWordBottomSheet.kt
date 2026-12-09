@@ -13,6 +13,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
+import uz.nodirbek.flashcardsapp.util.normalizeUzOkina
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,8 +38,15 @@ fun AddWordBottomSheet(
     deckId: String = "default",
     subRows: List<Deck> = emptyList(),
     onSaveAndNext: ((Card) -> Unit)? = null,
-    onSaveMultiple: ((List<Card>) -> Unit)? = null
+    onSaveMultiple: ((List<Card>) -> Unit)? = null,
+    /** Сколько карточек уже в колоде — для подсказки «ещё N, и колоду можно учить». null = не показывать. */
+    existingCardCount: Int? = null
 ) {
+    var addedThisSession by remember { mutableIntStateOf(0) }
+    // База на момент открытия: existingCardCount растёт после каждого сохранения, иначе посчитали бы дважды
+    val baseCardCount = remember { existingCardCount }
+    val frontFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { frontFocus.requestFocus() } }
     var front by remember { mutableStateOf("") }
     var back by remember { mutableStateOf("") }
     var frontError by remember { mutableStateOf(false) }
@@ -203,12 +212,29 @@ fun AddWordBottomSheet(
                 Spacer(Modifier.height(16.dp))
             }
 
+            // Сохранить и сразу вводить следующую: поля очищаются, фокус возвращается на «Лицо»
+            val saveAndNext: () -> Unit = {
+                if (onSaveAndNext != null) {
+                    buildCard()?.let { card ->
+                        onSaveAndNext(card)
+                        addedThisSession++
+                        front = ""
+                        back = ""
+                        runCatching { frontFocus.requestFocus() }
+                    }
+                } else {
+                    buildCard()?.let(onSave)
+                }
+            }
+
             // Input fields
             SheetField(
                 label = "Лицевая сторона",
                 hint = "Слово или фраза",
                 value = front,
                 isError = frontError,
+                modifier = Modifier.focusRequester(frontFocus),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Next),
                 onValueChange = { front = it; frontError = false }
             )
             Spacer(Modifier.height(16.dp))
@@ -217,9 +243,29 @@ fun AddWordBottomSheet(
                 hint = "Перевод или определение",
                 value = back,
                 isError = backError,
-                onValueChange = { back = it; backError = false }
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { saveAndNext() }),
+                // o' / g' → oʻ / gʻ прямо при вводе (длина не меняется, курсор на месте)
+                onValueChange = { back = it.normalizeUzOkina(); backError = false }
             )
-            Spacer(Modifier.height(24.dp))
+
+            // Прогресс сессии ввода
+            if (addedThisSession > 0 || baseCardCount != null) {
+                Spacer(Modifier.height(10.dp))
+                val total = (baseCardCount ?: 0) + addedThisSession
+                val left = (MIN_CARDS_TO_STUDY - total).coerceAtLeast(0)
+                val text = buildString {
+                    if (addedThisSession > 0) append("Добавлено: $addedThisSession")
+                    if (baseCardCount != null && left > 0) {
+                        if (isNotEmpty()) append(" · ")
+                        append("ещё $left — и колоду можно учить")
+                    }
+                }
+                if (text.isNotEmpty()) {
+                    Text(text, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
 
             // Actions: "+ ещё" (save & continue) and primary save — per design
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -231,13 +277,7 @@ fun AddWordBottomSheet(
                             .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .border(1.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
-                            .clickable {
-                                buildCard()?.let { card ->
-                                    onSaveAndNext(card)
-                                    front = ""
-                                    back = ""
-                                }
-                            },
+                            .clickable { saveAndNext() },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -256,6 +296,9 @@ fun AddWordBottomSheet(
         }
     }
 }
+
+/** Порог «колоду можно учить» для подсказки прогресса. */
+private const val MIN_CARDS_TO_STUDY = 10
 
 @Composable
 private fun SubRowChip(label: String, isActive: Boolean, onClick: () -> Unit) {
@@ -450,6 +493,9 @@ private fun SheetField(
     hint: String,
     value: String,
     isError: Boolean = false,
+    modifier: Modifier = Modifier,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
     onValueChange: (String) -> Unit
 ) {
 
@@ -467,7 +513,9 @@ private fun SheetField(
             onValueChange = onValueChange,
             placeholder = { Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) },
             isError = isError,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth(),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
             shape = MaterialTheme.shapes.medium,
             textStyle = androidx.compose.material3.LocalTextStyle.current.copy(
                 color = MaterialTheme.colorScheme.onSurface,

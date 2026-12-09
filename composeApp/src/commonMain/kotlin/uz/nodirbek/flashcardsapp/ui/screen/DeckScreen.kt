@@ -234,6 +234,7 @@ fun DeckScreen(
         AddWordBottomSheet(
             deckId = deckId,
             subRows = subRows,
+            existingCardCount = deckCards.size,
             onDismiss = { showAddCardSheet = false },
             onSave = { card ->
                 viewModel.addCard(card)
