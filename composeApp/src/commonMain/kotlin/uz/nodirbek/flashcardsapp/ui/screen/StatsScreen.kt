@@ -126,7 +126,7 @@ fun StatsScreen(viewModel: HomeViewModel) {
             Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            contentPadding = PaddingValues(bottom = uz.nodirbek.flashcardsapp.ui.navigation.bottomNavClearance())
         ) {
             // Hero tiles: streak + record
             item {

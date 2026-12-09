@@ -253,7 +253,7 @@ fun HomeScreen(
                 // Нижний отступ — чтобы кнопка «+» и нижнее меню не закрывали последние колоды.
                 LazyColumn(
                     Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = 160.dp)
+                    contentPadding = PaddingValues(top = 4.dp, bottom = uz.nodirbek.flashcardsapp.ui.navigation.bottomNavClearance())
                 ) {
                     if (searchQuery.isBlank()) {
                         item(key = "hero") {

@@ -101,8 +101,8 @@ fun LibraryScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                // место под плавающее нижнее меню
-                .padding(bottom = 96.dp),
+                // место под плавающее нижнее меню + запас, чтобы докрутить конец над ним
+                .padding(bottom = uz.nodirbek.flashcardsapp.ui.navigation.bottomNavClearance()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Курс уже добавлен — открываем его, а не создаём копию.

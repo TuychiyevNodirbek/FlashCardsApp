@@ -25,10 +25,15 @@ class MainActivity : ComponentActivity() {
         val navigateToStudy = intent?.getBooleanExtra("navigateToStudy", false) ?: false
 
         setContent {
-            App(
-                container = container,
-                startDestination = if (navigateToStudy) Screen.SrsReview.createRoute("all") else null
-            )
+            // iOS-подобный «резиновый» overscroll во всех списках вместо стандартного stretch
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.foundation.LocalOverscrollFactory provides uz.nodirbek.flashcardsapp.ui.BounceOverscrollFactory
+            ) {
+                App(
+                    container = container,
+                    startDestination = if (navigateToStudy) Screen.SrsReview.createRoute("all") else null
+                )
+            }
         }
     }
 

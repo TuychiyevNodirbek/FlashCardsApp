@@ -85,7 +85,7 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = uz.nodirbek.flashcardsapp.ui.navigation.bottomNavClearance())) {
 
             // ── ТЕМА ─────────────────────────────────────────────────────
             item {
