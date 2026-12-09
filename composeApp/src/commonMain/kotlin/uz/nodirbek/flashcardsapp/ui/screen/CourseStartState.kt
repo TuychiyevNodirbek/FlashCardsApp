@@ -26,6 +26,7 @@ import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDeck
 import uz.nodirbek.flashcardsapp.data.builtin.BuiltInDecks
 import uz.nodirbek.flashcardsapp.data.builtin.TranslationLang
 import uz.nodirbek.flashcardsapp.shared.data.transfer.DeckTransferRepository
+import uz.nodirbek.flashcardsapp.ui.components.TipCard
 import uz.nodirbek.flashcardsapp.ui.theme.InterFamily
 import uz.nodirbek.flashcardsapp.ui.theme.OutfitFamily
 
@@ -155,33 +156,23 @@ fun CourseStartState(
     }
 }
 
-/** Плашка «Не знаю свой уровень» → тест на уровень. Используется и в библиотеке. */
+/**
+ * Подсказка «Не знаю свой уровень» → тест на уровень. Используется и в библиотеке.
+ * С [onDismiss] появляется крестик (в библиотеке), без — плашка постоянная (первый запуск).
+ */
 @Composable
-fun PlacementBanner(enabled: Boolean = true, onClick: () -> Unit) {
-    val shape = MaterialTheme.shapes.medium
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("🎯", fontSize = 26.sp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                "Не знаете свой уровень?", fontFamily = OutfitFamily, fontWeight = FontWeight.Bold,
-                fontSize = 15.sp, color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                "Пройдите тест за 2 минуты — подберём курс",
-                fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-            )
-        }
-        Text("→", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-    }
+fun PlacementBanner(enabled: Boolean = true, onClick: () -> Unit, onDismiss: (() -> Unit)? = null) {
+    TipCard(
+        id = uz.nodirbek.flashcardsapp.ui.state.HomeTip.PLACEMENT.id,
+        emoji = "🎯",
+        title = "Не знаете свой уровень?",
+        text = "Тест за 2 минуты — подберём подходящий курс",
+        actionLabel = "Пройти тест",
+        accent = MaterialTheme.colorScheme.primary,
+        onAction = onClick,
+        onDismiss = onDismiss,
+        enabled = enabled
+    )
 }
 
 @Composable
