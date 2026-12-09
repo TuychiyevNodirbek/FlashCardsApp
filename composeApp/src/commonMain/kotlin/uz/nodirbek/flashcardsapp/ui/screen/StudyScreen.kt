@@ -13,7 +13,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.vector.ImageVector
 import uz.nodirbek.flashcardsapp.ui.theme.LocalIsDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -157,12 +160,14 @@ fun StudyScreen(
     // null = main session, non-null = forgotten words practice phase
     var forgottenForPractice by remember { mutableStateOf<List<Card>?>(null) }
 
-    val allDueCards = remember(uiState.cards, deckId, uiState.dailyNewLimit, uiState.dailyReviewLimit, sessionStart) {
-        viewModel.getDueCardsForDeck(deckId)
+    // Snapshot the due list ONCE per session. Keying on uiState.cards rebuilt the queue after
+    // every rating (the rated card leaves the due list), which shifted indices and skipped cards.
+    var dueSnapshot by remember(deckId, sessionStart) { mutableStateOf<List<Card>?>(null) }
+    LaunchedEffect(deckId, sessionStart, uiState.isLoading) {
+        if (!uiState.isLoading && dueSnapshot == null) dueSnapshot = viewModel.getDueCardsForDeck(deckId)
     }
-    val sessionCards = remember(allDueCards, sessionStart) {
-        mutableStateListOf(*allDueCards.take(SESSION_SIZE).toTypedArray())
-    }
+    val allDueCards = dueSnapshot.orEmpty()
+    val sessionCards = remember(dueSnapshot) { allDueCards.take(SESSION_SIZE) }
     val remainingAfterSession = (allDueCards.size - SESSION_SIZE).coerceAtLeast(0)
 
     // ── Аналитика сессии: start / abandoned (complete логирует ViewModel) ──
@@ -209,6 +214,10 @@ fun StudyScreen(
                 onRateCardRaw = { cardId, q -> viewModel.rateCard(cardId, q) },
                 onDone = onBackClick
             )
+        } else if (dueSnapshot == null) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            }
         } else if (sessionCards.isEmpty()) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -222,9 +231,12 @@ fun StudyScreen(
                 }
             }
         } else {
-            val studyQueue = remember(sessionCards.toList()) {
+            val studyQueue = remember(sessionCards) {
                 mutableStateListOf(*buildStudyQueue(sessionCards).toTypedArray())
             }
+            // key(sessionStart): "Continue" must reset index/score, otherwise the new round
+            // started at the old index and jumped straight to the done screen.
+            key(sessionStart) {
             SrsSessionContent(
                 studyQueue = studyQueue,
                 streak = uiState.streak,
@@ -252,6 +264,7 @@ fun StudyScreen(
                 isDarkTheme = isDarkTheme,
                 onSpeak = { text -> ttsManager.speak(text, uiState.ttsLang, uiState.ttsSpeed) }
             )
+            }
         }
 
         // ── Double XP overlay ─────────────────────────────────────────────
@@ -351,7 +364,6 @@ private fun SrsSessionContent(
     var currentIndex by remember { mutableIntStateOf(0) }
     var isFlipped by remember { mutableStateOf(false) }
     var correctCount by remember { mutableIntStateOf(0) }
-    var isDoubleTapped by remember { mutableStateOf(false) }
     val forgottenCards = remember { mutableStateListOf<Card>() }
     val allCards = remember(studyQueue.size) { studyQueue.map { it.card } }
 
@@ -380,18 +392,8 @@ private fun SrsSessionContent(
         }
     }
 
-    LaunchedEffect(isDoubleTapped) {
-        if (isDoubleTapped) {
-            kotlinx.coroutines.delay(300)
-            isDoubleTapped = false
-        }
-    }
-
-    val rotation by animateFloatAsState(
-        targetValue = if (isFlipped) 180f else 0f,
-        animationSpec = tween(durationMillis = 420),
-        label = "cardFlip"
-    )
+    val rotation = remember { Animatable(0f) }
+    LaunchedEffect(isFlipped) { rotation.animateTo(if (isFlipped) 180f else 0f, tween(durationMillis = 380)) }
 
     val offsetX = remember { Animatable(0f) }
     var screenWidth by remember { mutableStateOf(0f) }
@@ -400,8 +402,10 @@ private fun SrsSessionContent(
     if (currentIndex >= studyQueue.size) {
         val total = studyQueue.size
         val accuracy = if (total > 0) correctCount.toFloat() / total else 0f
-        val xp = total * 10
-        onDone(total, accuracy, xp)
+        // Mirrors HomeViewModel.rateCard: +10 correct, +4 wrong (double-XP bonus shown separately)
+        val xp = correctCount * 10 + (total - correctCount) * 4
+        // Fire once — calling it during composition re-logged analytics / re-scheduled reminders on every recomposition
+        LaunchedEffect(Unit) { onDone(total, accuracy, xp) }
         ReviewDoneInline(
             reviewed = total,
             accuracy = accuracy,
@@ -451,7 +455,7 @@ private fun SrsSessionContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.Default.Close, "Завершить повторение", tint = MaterialTheme.colorScheme.onSurface)
                     }
                     Row(
                         Modifier
@@ -510,124 +514,111 @@ private fun SrsSessionContent(
 
         // ── Content area ─────────────────────────────────────────────────
         if (isFlipCard) {
-            // ── Flip card (basic level) ───────────────────────────────────
-            val threshold = if (screenWidth > 0f) screenWidth * 0.35f else Float.MAX_VALUE
-            val rawRight = if (offsetX.value > 0f) offsetX.value / threshold else 0f
-            val rawLeft  = if (offsetX.value < 0f) kotlin.math.abs(offsetX.value) / threshold else 0f
-            val rightOpacity = rawRight.coerceIn(0f, 1f)
-            val leftOpacity  = rawLeft.coerceIn(0f, 1f)
+            // ── Flip card ─────────────────────────────────────────────────
+            // UX: 1) recall → tap to flip (swipe is locked on the front so nobody rates without looking)
+            //     2) on the answer side: swipe or buttons. The card itself shows a labelled stamp + coloured
+            //        rim, the matching button grows, a haptic tick fires when the threshold is crossed.
+            val haptic = LocalHapticFeedback.current
+            var isRating by remember(card.id) { mutableStateOf(false) }
+            val threshold = if (screenWidth > 0f) screenWidth * 0.3f else Float.MAX_VALUE
+            val progress = (offsetX.value / threshold).coerceIn(-1f, 1f)
+            val knowP = progress.coerceAtLeast(0f)
+            val forgotP = (-progress).coerceAtLeast(0f)
+            val dragAmount = kotlin.math.abs(progress)
+            val successColor = TetradTheme.colors.success.base
+            val dangerColor = TetradTheme.colors.danger.base
 
-            // ── Full-screen card area (Quizlet-style background) ──────────
+            val zone = when { progress >= 1f -> 1; progress <= -1f -> -1; else -> 0 }
+            LaunchedEffect(zone) { if (zone != 0) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick) }
+
+            // Single rating path for swipe AND buttons; isRating blocks double taps / double swipes.
+            val rate: (Boolean) -> Unit = { known ->
+                if (!isRating) {
+                    isRating = true
+                    val captured = card
+                    scope.launch {
+                        val target = (if (known) 1.6f else -1.6f) * screenWidth.coerceAtLeast(1f)
+                        offsetX.animateTo(target, tween(230))
+                        if (known) correctCount++ else forgottenCards.add(captured)
+                        onRateCard(captured.id, if (known) 2 else 0)
+                        rotation.snapTo(0f)   // next card appears front-side, without a reverse flip
+                        isFlipped = false
+                        currentIndex++
+                        offsetX.snapTo(0f)
+                    }
+                }
+            }
+
             Box(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .onSizeChanged { screenWidth = it.width.toFloat() }
             ) {
-                // Background color fills whole area based on swipe direction
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            when {
-                                rightOpacity > 0.01f -> TetradTheme.colors.success.base.copy(alpha = (rightOpacity * 0.25f).coerceIn(0f, 1f))
-                                leftOpacity  > 0.01f -> TetradTheme.colors.danger.base.copy(alpha  = (leftOpacity  * 0.25f).coerceIn(0f, 1f))
-                                else -> Color.Transparent
-                            }
+                // Stack behind: cards move forward as the top card leaves
+                for (peek in 2 downTo 1) {
+                    val peekIndex = currentIndex + peek
+                    if (peekIndex < studyQueue.size) {
+                        val depth = peek - dragAmount
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val s = 1f - depth * 0.05f
+                                    scaleX = s; scaleY = s
+                                    translationY = depth * 14.dp.toPx()
+                                }
+                                .clip(MaterialTheme.shapes.extraLarge)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge)
                         )
-                )
+                    }
+                }
 
-                // Card stack (padded, measures card width for threshold)
+                // Top card: drag layer (translate + tilt) → flip layer (rotationY)
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 20.dp, vertical = 16.dp)
-                        .onSizeChanged { screenWidth = it.width.toFloat() }
-                ) {
-                    // Peek cards behind (stack effect)
-                    for (peek in 2 downTo 1) {
-                        val peekIndex = currentIndex + peek
-                        if (peekIndex < studyQueue.size) {
-                            val peekScale = 1f - peek * 0.05f
-                            val peekOffsetY = (peek * 14).dp
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .offset(y = peekOffsetY)
-                                    .graphicsLayer { scaleX = peekScale; scaleY = peekScale }
-                                    .clip(MaterialTheme.shapes.extraLarge)
-                                    .background(MaterialTheme.colorScheme.surface)
-                                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    studyQueue[peekIndex].card.front,
-                                    fontFamily = OutfitFamily,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 20.sp,
-                                    textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f),
-                                    modifier = Modifier.padding(24.dp)
-                                )
-                            }
+                        .graphicsLayer {
+                            translationX = offsetX.value
+                            rotationZ = offsetX.value / screenWidth.coerceAtLeast(1f) * 12f
+                            transformOrigin = TransformOrigin(0.5f, 1.3f)  // swings like a card held at the bottom
                         }
-                    }
-
-                    // Draggable top card (no clip on container — card has its own clip)
+                        .pointerInput(card.id, isFlipped) {
+                            if (!isFlipped) return@pointerInput
+                            val tracker = VelocityTracker()
+                            detectHorizontalDragGestures(
+                                onDragStart = { tracker.resetTracking() },
+                                onHorizontalDrag = { change, dx ->
+                                    change.consume()
+                                    tracker.addPosition(change.uptimeMillis, change.position)
+                                    scope.launch { offsetX.snapTo(offsetX.value + dx) }
+                                },
+                                onDragEnd = {
+                                    val v = tracker.calculateVelocity().x
+                                    when {
+                                        offsetX.value > threshold || (v > 2000f && offsetX.value > 0f) -> rate(true)
+                                        offsetX.value < -threshold || (v < -2000f && offsetX.value < 0f) -> rate(false)
+                                        else -> scope.launch { offsetX.animateTo(0f, spring(dampingRatio = 0.55f, stiffness = 420f)) }
+                                    }
+                                },
+                                onDragCancel = { scope.launch { offsetX.animateTo(0f, spring()) } }
+                            )
+                        }
+                        .clickable(enabled = !isRating, onClickLabel = if (isFlipped) "Показать слово" else "Показать ответ") {
+                            isFlipped = !isFlipped
+                        }
+                ) {
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                             .graphicsLayer {
-                                rotationY = rotation
-                                rotationZ = if (rotation <= 90f) offsetX.value * 0.04f else 0f
+                                rotationY = rotation.value
                                 cameraDistance = 12f * density
                             }
-                            .pointerInput(isFlipped) {
-                                detectDragGestures(
-                                    onDrag = { change, dragAmount ->
-                                        change.consume()
-                                        if (!isFlipped) {
-                                            scope.launch { offsetX.snapTo(offsetX.value + dragAmount.x) }
-                                        }
-                                    },
-                                    onDragEnd = {
-                                        if (!isFlipped) {
-                                            val capturedCard = card
-                                            scope.launch {
-                                                when {
-                                                    offsetX.value > threshold -> {
-                                                        offsetX.animateTo(screenWidth * 1.8f, tween(260))
-                                                        correctCount++
-                                                        onRateCard(capturedCard.id, 2)
-                                                        currentIndex++
-                                                        isFlipped = false
-                                                        offsetX.snapTo(0f)
-                                                    }
-                                                    offsetX.value < -threshold -> {
-                                                        offsetX.animateTo(-screenWidth * 1.8f, tween(260))
-                                                        onRateCard(capturedCard.id, 0)
-                                                        forgottenCards.add(capturedCard)
-                                                        currentIndex++
-                                                        isFlipped = false
-                                                        offsetX.snapTo(0f)
-                                                    }
-                                                    else -> offsetX.animateTo(0f, spring(stiffness = 300f))
-                                                }
-                                            }
-                                        }
-                                    }
-                                )
-                            }
-                            .clickable(enabled = !isFlipped) {
-                                if (isDoubleTapped) {
-                                    isFlipped = !isFlipped
-                                    isDoubleTapped = false
-                                } else {
-                                    isDoubleTapped = true
-                                }
-                            }
                     ) {
-                        if (rotation <= 90f) {
+                        if (rotation.value <= 90f) {
                             // Front face
                             Box(
                                 Modifier
@@ -638,19 +629,6 @@ private fun SrsSessionContent(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                                    Box(
-                                        Modifier
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primaryContainer)
-                                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(
-                                            "${currentIndex + 1} / ${studyQueue.size}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                    }
-                                    Spacer(Modifier.height(20.dp))
                                     HtmlText(
                                         card.front,
                                         fontFamily = OutfitFamily,
@@ -666,36 +644,33 @@ private fun SrsSessionContent(
                                         onClick = { onSpeak(card.front) },
                                         variant = ButtonVariant.Primary
                                     )
-                                    if (!isFlipped) {
-                                        Spacer(Modifier.height(12.dp))
-                                        Text(
-                                            "← свайп или нажмите →",
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
                                 }
+                                Text(
+                                    "Вспомни перевод и нажми на карточку",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp)
+                                )
                             }
                         } else {
-                            // Back face
+                            // Back face (counter-rotated so text isn't mirrored)
                             Box(
                                 Modifier
                                     .fillMaxSize()
+                                    .graphicsLayer { rotationY = 180f }
                                     .clip(MaterialTheme.shapes.extraLarge)
-                                    .background(MaterialTheme.colorScheme.primary)
-                                    .graphicsLayer { rotationY = 180f },
+                                    .background(MaterialTheme.colorScheme.primary),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                                    Box(
-                                        Modifier
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f))
-                                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                                    ) {
-                                        Text("Ответ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
-                                    }
-                                    Spacer(Modifier.height(20.dp))
+                                    Text(
+                                        card.front,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(Modifier.height(Spacing.sm))
                                     HtmlText(
                                         card.back,
                                         fontFamily = OutfitFamily,
@@ -705,65 +680,52 @@ private fun SrsSessionContent(
                                         color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
+                                Text(
+                                    "← не знаю  ·  свайп  ·  знаю →",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp)
+                                )
                             }
                         }
                     }
-                }
 
-                // Swipe labels — edge-positioned over everything (Quizlet style)
-                if (rightOpacity > 0.04f) {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .padding(start = 22.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "✓",
-                            fontSize = 38.sp,
-                            color = TetradTheme.colors.success.base.copy(alpha = rightOpacity),
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "ПОМНЮ",
-                            fontFamily = OutfitFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp,
-                            color = TetradTheme.colors.success.base.copy(alpha = rightOpacity)
+                    // Coloured rim grows with the drag
+                    if (dragAmount > 0.01f) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .border(
+                                    width = (2f + 3f * dragAmount).dp,
+                                    color = (if (progress > 0f) successColor else dangerColor).copy(alpha = dragAmount),
+                                    shape = MaterialTheme.shapes.extraLarge
+                                )
                         )
                     }
-                }
-                if (leftOpacity > 0.04f) {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 22.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "✕",
-                            fontSize = 38.sp,
-                            color = TetradTheme.colors.danger.base.copy(alpha = leftOpacity),
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "ЗАБЫЛ",
-                            fontFamily = OutfitFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp,
-                            color = TetradTheme.colors.danger.base.copy(alpha = leftOpacity)
-                        )
-                    }
+                    SwipeStamp(
+                        text = "ЗНАЮ", icon = Icons.Default.Check, color = successColor, progress = knowP, tilt = -10f,
+                        modifier = Modifier.align(Alignment.TopStart).padding(20.dp)
+                    )
+                    SwipeStamp(
+                        text = "НЕ ЗНАЮ", icon = Icons.Default.Close, color = dangerColor, progress = forgotP, tilt = 10f,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(20.dp)
+                    )
                 }
             }
 
-            // ── Bottom: flip hint or 2 rate buttons ──────────────────────
+            // ── Bottom: reveal → rate. The button matching the swipe direction grows. ──
             Column(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 28.dp)
             ) {
+                Text(
+                    "${currentIndex + 1} из ${studyQueue.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = Spacing.sm)
+                )
                 if (!isFlipped) {
                     TetradButton(
                         text = "Показать ответ",
@@ -774,28 +736,26 @@ private fun SrsSessionContent(
                 } else {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         TetradButton(
-                            text = "Не знал",
-                            onClick = {
-                                onRateCard(card.id, 0)
-                                forgottenCards.add(card)
-                                isFlipped = false
-                                currentIndex++
+                            text = "Не знаю",
+                            onClick = { rate(false) },
+                            modifier = Modifier.weight(1f).graphicsLayer {
+                                val s = 1f + 0.07f * forgotP; scaleX = s; scaleY = s
+                                alpha = 1f - 0.5f * knowP
                             },
-                            modifier = Modifier.weight(1f),
                             variant = ButtonVariant.Danger,
-                            leadingIcon = Icons.Default.Close
+                            leadingIcon = Icons.Default.Close,
+                            enabled = !isRating
                         )
                         TetradButton(
-                            text = "Знал",
-                            onClick = {
-                                correctCount++
-                                onRateCard(card.id, 2)
-                                isFlipped = false
-                                currentIndex++
+                            text = "Знаю",
+                            onClick = { rate(true) },
+                            modifier = Modifier.weight(1f).graphicsLayer {
+                                val s = 1f + 0.07f * knowP; scaleX = s; scaleY = s
+                                alpha = 1f - 0.5f * forgotP
                             },
-                            modifier = Modifier.weight(1f),
                             variant = ButtonVariant.Success,
-                            leadingIcon = Icons.Default.Check
+                            leadingIcon = Icons.Default.Check,
+                            enabled = !isRating
                         )
                     }
                 }
@@ -860,7 +820,7 @@ private fun SrsSessionContent(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "${unitSizes.getOrElse(completedUnit) { 0 }} карточек",
+                    unitSizes.getOrElse(completedUnit) { 0 }.let { n -> "$n ${pluralRu(n, "карточка", "карточки", "карточек")}" },
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                     fontFamily = OutfitFamily
@@ -902,18 +862,18 @@ private fun ReviewDoneInline(
             if (remainingDue > 0) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Осталось ещё $remainingDue карточек",
+                    "Осталось ещё $remainingDue ${pluralRu(remainingDue, "карточка", "карточки", "карточек")}",
                     fontSize = 13.sp, color = onP.copy(alpha = 0.75f), fontFamily = OutfitFamily
                 )
             }
             Spacer(Modifier.height(24.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DoneStatBox("$reviewed", "Карточек", Modifier.weight(1f))
+                DoneStatBox("$reviewed", pluralRu(reviewed, "Карточка", "Карточки", "Карточек"), Modifier.weight(1f))
                 DoneStatBox("${(accuracy * 100).toInt()}%", "Точность", Modifier.weight(1f))
                 DoneStatBox("+$xp", "XP", Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
-            DoneStatBox("$streak дн.", "Серия 🔥", Modifier.fillMaxWidth())
+            DoneStatBox("$streak ${pluralRu(streak, "день", "дня", "дней")}", "Серия 🔥", Modifier.fillMaxWidth())
         }
 
         // ── Forgotten words section ───────────────────────────────────────
@@ -975,7 +935,7 @@ private fun ReviewDoneInline(
                 }
                 Spacer(Modifier.height(12.dp))
                 TetradButton(
-                    text = "💪 Отработать ${forgottenCards.size} слов",
+                    text = "💪 Отработать ${forgottenCards.size} ${pluralRu(forgottenCards.size, "слово", "слова", "слов")}",
                     onClick = { onPracticeForgotten?.invoke(forgottenCards) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = ButtonVariant.Inverse
@@ -1101,7 +1061,7 @@ private fun ForgottenPracticeSession(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onDone) {
-                        Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.Default.Close, "Завершить отработку", tint = MaterialTheme.colorScheme.onSurface)
                     }
                     Text(
                         "💪 Отработка ошибок",
@@ -1120,7 +1080,7 @@ private fun ForgottenPracticeSession(
                     }
                     Spacer(Modifier.width(8.dp))
                 }
-                // Red progress bar
+                // Progress bar
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)
@@ -1131,8 +1091,9 @@ private fun ForgottenPracticeSession(
                             Modifier.weight(1f).height(10.dp).clip(CircleShape)
                                 .background(
                                     when {
-                                        idx < correctCount -> TetradTheme.colors.danger.base
-                                        idx == correctCount -> TetradTheme.colors.danger.base.copy(alpha = 0.35f)
+                                        // progress = success, not danger: red read as "you're failing"
+                                        idx < correctCount -> TetradTheme.colors.success.base
+                                        idx == correctCount -> TetradTheme.colors.success.base.copy(alpha = 0.35f)
                                         else -> MaterialTheme.colorScheme.surfaceContainerHighest
                                     }
                                 )
@@ -1191,5 +1152,43 @@ private fun rememberHapticRate(rate: (String, Int) -> Unit): (String, Int) -> Un
             haptic.performHapticFeedback(if (q > 0) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
             current(id, q)
         }
+    }
+}
+
+/** Russian plural forms: 1 карточка / 2 карточки / 5 карточек. */
+private fun pluralRu(n: Int, one: String, few: String, many: String): String {
+    val mod100 = n % 100
+    if (mod100 in 11..14) return many
+    return when (n % 10) { 1 -> one; 2, 3, 4 -> few; else -> many }
+}
+
+/** Labelled stamp on the card while swiping: says what the gesture means, not just its colour. */
+@Composable
+private fun SwipeStamp(
+    text: String,
+    icon: ImageVector,
+    color: Color,
+    progress: Float,
+    tilt: Float,
+    modifier: Modifier = Modifier
+) {
+    if (progress <= 0.02f) return
+    Row(
+        modifier
+            .graphicsLayer {
+                alpha = progress
+                val s = 0.85f + 0.15f * progress
+                scaleX = s; scaleY = s
+                rotationZ = tilt
+            }
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(3.dp, color, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
+        Text(text, fontFamily = OutfitFamily, fontWeight = FontWeight.Black, fontSize = 18.sp, color = color)
     }
 }

@@ -1,4 +1,4 @@
-# Конкурентный анализ Tetrad Slov
+# Конкурентный анализ FlashCards App
 
 Декабрь 2026. Онлайн-версия: https://claude.ai/artifact/9ZHRtmCNExFwYNJL61VzUu
 
@@ -95,7 +95,7 @@
 
 | | Простота | Гибкость |
 |---|---|---|
-| **Свой контент** | Quizlet, **Tetrad Slov (цель)** | Anki, Brainscape |
+| **Свой контент** | Quizlet, **FlashCards App (цель)** | Anki, Brainscape |
 | **Готовый контент** | Duolingo, Babbel, Busuu | Memrise, Lingualeo |
 
 Свободное место: **«просто, как Duolingo, но со своими словами и честным SRS»**.
