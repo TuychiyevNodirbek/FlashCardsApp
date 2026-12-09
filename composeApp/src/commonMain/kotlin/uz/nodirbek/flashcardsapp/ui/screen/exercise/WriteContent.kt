@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -81,6 +82,7 @@ fun WriteContent(
     }
 
     var finished by remember { mutableStateOf(false) }
+    val enterGate = rememberEnterGate()
 
     fun advance() {
         if (finished) return
@@ -94,6 +96,8 @@ fun WriteContent(
             revealed = false
         }
     }
+
+    fun onEnter() = enterGate { if (revealed) advance() else check() }
 
     Scaffold(
         modifier = modifier,
@@ -162,7 +166,8 @@ fun WriteContent(
                 BasicTextField(
                     value = input,
                     onValueChange = { if (!revealed) input = it },
-                    modifier = Modifier.weight(1f).focusRequester(focusRequester),
+                    modifier = Modifier.weight(1f).focusRequester(focusRequester)
+                        .onEnterKey { onEnter() },
                     textStyle = LocalTextStyle.current.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
@@ -173,11 +178,10 @@ fun WriteContent(
                     singleLine = true,
                     // Enter: first press checks the answer, second press goes to the next word
                     // (also on the last word, where it finishes the unit).
-                    keyboardOptions = KeyboardOptions(imeAction = if (revealed) ImeAction.Next else ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = { if (revealed) advance() else check() },
-                        onNext = { if (revealed) advance() else check() }
-                    ),
+                    // Keep imeAction stable: changing it mid-session restarts the IME connection
+                    // on some keyboards and the next Enter gets lost.
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onAny = { onEnter() }),
                     decorationBox = { inner ->
                         if (input.isEmpty()) {
                             Text("Введите слово...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
@@ -208,6 +212,33 @@ fun WriteContent(
             Spacer(Modifier.height(20.dp))
         }
     }
+}
+
+/**
+ * Enter sent as a key event (hardware keyboard, emulator, IMEs that send KEYCODE_ENTER)
+ * never reaches KeyboardActions in a single-line BasicTextField — handle it here.
+ */
+/**
+ * Some keyboards deliver one Enter press twice (an IME action AND a key event).
+ * Without this, the second copy instantly skipped past the feedback / finished the step.
+ */
+@Composable
+internal fun rememberEnterGate(): (() -> Unit) -> Unit {
+    val last = remember { arrayOfNulls<kotlin.time.TimeSource.Monotonic.ValueTimeMark>(1) }
+    return { action ->
+        val prev = last[0]
+        if (prev == null || prev.elapsedNow().inWholeMilliseconds > 400) {
+            last[0] = kotlin.time.TimeSource.Monotonic.markNow()
+            action()
+        }
+    }
+}
+
+internal fun Modifier.onEnterKey(action: () -> Unit): Modifier = onPreviewKeyEvent { e ->
+    if (e.key == Key.Enter || e.key == Key.NumPadEnter) {
+        if (e.type == KeyEventType.KeyUp) action()
+        true
+    } else false
 }
 
 private enum class AnswerResult { CORRECT, ALMOST, WRONG }

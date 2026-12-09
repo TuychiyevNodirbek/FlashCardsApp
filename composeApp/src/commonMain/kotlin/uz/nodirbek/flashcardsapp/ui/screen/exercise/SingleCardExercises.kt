@@ -219,6 +219,10 @@ fun SingleCardWrite(
         if (input.isBlank() || revealed) return
         revealed = true
     }
+    var submitted by remember { mutableStateOf(false) }
+    fun submit() { if (submitted) return; submitted = true; onResult(checkResult == true) }
+    val enterGate = rememberEnterGate()
+    fun onEnter() = enterGate { if (!revealed) check() else submit() }
 
     Column(
         modifier = modifier
@@ -254,7 +258,8 @@ fun SingleCardWrite(
             BasicTextField(
                 value = input,
                 onValueChange = { if (!revealed) input = it },
-                modifier = Modifier.weight(1f).focusRequester(focusRequester),
+                modifier = Modifier.weight(1f).focusRequester(focusRequester)
+                    .onEnterKey { onEnter() },
                 textStyle = LocalTextStyle.current.copy(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
@@ -264,9 +269,7 @@ fun SingleCardWrite(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    if (!revealed) check() else onResult(checkResult == true)
-                }),
+                keyboardActions = KeyboardActions(onAny = { onEnter() }),
                 decorationBox = { inner ->
                     if (input.isEmpty()) Text("Введите слово...", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
                     inner()
@@ -287,7 +290,7 @@ fun SingleCardWrite(
         } else {
             TetradButton(
                 text = "Далее",
-                onClick = { onResult(checkResult == true) },
+                onClick = { submit() },
                 modifier = Modifier.fillMaxWidth(),
                 variant = if (checkResult == true) ButtonVariant.Success else ButtonVariant.Danger,
                 trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
