@@ -72,7 +72,7 @@ class HomeViewModel(
         viewModelScope.launch {
             cardRepository.getAllCards().collect { cards ->
                 val today = RateCardUseCase.getTodayDate()
-                val dueCards = cards.filter { it.dueDate <= today }
+                val dueCards = cards.filter { it.isDueReview(today) }
                 val rawNewCount = cards.count { it.isNew() }
                 val rawReviewCount = cards.count { it.isDueReview(today) }
                 _uiState.update { it.copy(cards = cards, dueCards = dueCards, cardCount = cards.size, isLoading = false, rawNewCount = rawNewCount, rawReviewCount = rawReviewCount) }
@@ -449,19 +449,18 @@ class HomeViewModel(
         fun collectKnown(list: List<DeckWithStats>) { list.forEach { knownDeckIds += it.deck.id; collectKnown(it.children) } }
         collectKnown(state.decks)
         val ids = if (deckId == ALL_DECKS) null else getDeckWithDescendantIds(deckId)
-        val due = state.cards.filter {
-            it.deckId in knownDeckIds &&
-            (ids == null || it.deckId in ids) &&
-            it.dueDate <= today
-        }
-        val newCards = due.filter { it.isNew() }.take(state.dailyNewLimit)
+        // Только уже изученные карточки: новые слова учатся исключительно через юниты.
         val reviewLimit = if (isReturningAfterBreak(today)) {
             minOf(state.dailyReviewLimit, RETURN_REVIEW_CAP)
         } else state.dailyReviewLimit
-        val reviewCards = due.filter { !it.isNew() }
+        return state.cards
+            .filter {
+                it.deckId in knownDeckIds &&
+                (ids == null || it.deckId in ids) &&
+                it.isDueReview(today)
+            }
             .sortedBy { it.dueDate }  // most overdue first
             .take(reviewLimit)
-        return newCards + reviewCards
     }
 
     /**
@@ -480,7 +479,10 @@ class HomeViewModel(
         val today = RateCardUseCase.getTodayDate()
         val state = _uiState.value
         val ids = if (deckId == ALL_DECKS) null else getDeckWithDescendantIds(deckId)
-        return state.cards.count { (ids == null || it.deckId in ids) && it.dueDate <= today }
+        val knownDeckIds = mutableSetOf<String>()
+        fun collectKnown(list: List<DeckWithStats>) { list.forEach { knownDeckIds += it.deck.id; collectKnown(it.children) } }
+        collectKnown(state.decks)
+        return state.cards.count { it.deckId in knownDeckIds && (ids == null || it.deckId in ids) && it.isDueReview(today) }
     }
 
     fun getCardsForDeck(deckId: String): List<Card> {
