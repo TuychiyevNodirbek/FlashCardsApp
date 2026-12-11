@@ -16,6 +16,7 @@ import uz.nodirbek.flashcardsapp.shared.data.repository.CardRepository
 import uz.nodirbek.flashcardsapp.shared.data.repository.StatsRepository
 import uz.nodirbek.flashcardsapp.shared.data.repository.UnitRepository
 import uz.nodirbek.flashcardsapp.shared.model.Card
+import uz.nodirbek.flashcardsapp.shared.model.isNew
 import uz.nodirbek.flashcardsapp.shared.scheduler.RateCardUseCase
 
 data class UnitFlowUiState(
@@ -67,7 +68,7 @@ class UnitFlowViewModel(
             val saved = preferences.getUnitSession(deckId, unitIndex)?.let { LessonEngine.decode(it, pairs) }
             engine = saved ?: LessonEngine.start(
                 cards = pairs,
-                knownIds = unit.cards.filter { it.reps > 0 }.map { it.id }.toSet(),
+                knownIds = unit.cards.filterNot { it.isNew() }.map { it.id }.toSet(),
             )
             Analytics.log(
                 AnalyticsEvents.UNIT_STARTED,
@@ -153,7 +154,7 @@ class UnitFlowViewModel(
             val today = RateCardUseCase.getTodayDate()
             if (total > 0) statsRepository.recordReview(date = today, reviews = total, correct = correct)
             // Первое планирование повторений для новых слов — по тому, как слово далось в уроке.
-            state.cards.filter { it.reps == 0 }.forEach { card ->
+            state.cards.filter { it.isNew() }.forEach { card ->
                 cardRepository.updateCard(rateCardUseCase(card, quality = e.qualityFor(card.id), todayDate = today))
             }
             preferences.clearUnitSession(deckId, unitIndex)

@@ -208,7 +208,7 @@ fun StudyScreen(
         if (forgottenForPractice != null) {
             ForgottenPracticeSession(
                 forgottenCards = forgottenForPractice!!,
-                allDeckCards = uiState.cards.filter { it.deckId == deckId },
+                allDeckCards = viewModel.getCardsForDeck(deckId),
                 streak = uiState.streak,
                 isDarkTheme = isDarkTheme,
                 onRateCardRaw = { cardId, q -> viewModel.rateCard(cardId, q) },
